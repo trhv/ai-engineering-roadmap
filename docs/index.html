@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>AI Engineering Knowledge Base | Senior Transition Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -67,6 +70,17 @@
       border: 1px solid #1e293b;
       border-radius: 0.75rem;
       margin: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    pre.mermaid {
+      background: transparent !important;
+      border: none !important;
+      margin: 0 auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
     }
     code[class*="language-"] {
       font-family: 'JetBrains Mono', monospace;
@@ -91,30 +105,42 @@
 <body class="bg-surface-bg text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
   <!-- Header -->
-  <header class="sticky top-0 z-50 bg-[#0d1322]/90 backdrop-blur-md border-b border-surface-border px-6 py-3.5 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-brand-600/30">
+  <header class="sticky top-0 z-50 bg-[#0d1322]/90 backdrop-blur-md border-b border-surface-border px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <!-- Mobile Drawer Hamburger Toggle Button -->
+      <button 
+        id="mobileMenuBtn" 
+        onclick="toggleMobileDrawer()" 
+        class="md:hidden p-1.5 -ml-1 text-slate-300 hover:text-white rounded-lg hover:bg-surface-card focus:outline-none focus:ring-1 focus:ring-brand-500" 
+        aria-label="Open navigation menu"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-brand-600/30 text-xs sm:text-base shrink-0">
         AI
       </div>
-      <div>
-        <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-2">
-          AI Engineering Knowledge Base
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Production Portal</span>
+      <div class="min-w-0">
+        <h1 class="text-xs sm:text-base font-bold tracking-tight text-white flex items-center gap-1.5 sm:gap-2">
+          <span class="truncate">AI Engineering KB</span>
+          <span class="hidden sm:inline-block text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">Production Portal</span>
         </h1>
-        <p class="text-xs text-slate-400">Senior Full-Stack Developer to AI Engineer — 24-Week Transition</p>
+        <p class="hidden sm:block text-xs text-slate-400 truncate">Senior Full-Stack Developer to AI Engineer — 24-Week Transition</p>
       </div>
     </div>
 
     <!-- Search & Controls -->
-    <div class="flex items-center gap-4">
-      <div class="relative w-64 md:w-80">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="relative w-36 sm:w-56 md:w-80">
         <input 
           type="text" 
           id="searchInput" 
-          placeholder="Search concepts, trade-offs, code..." 
-          class="w-full bg-[#131b2e] border border-surface-border rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
+          placeholder="Search..." 
+          class="w-full bg-[#131b2e] border border-surface-border rounded-lg pl-8 sm:pl-9 pr-3 sm:pr-4 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
         />
-        <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
       </div>
@@ -122,7 +148,124 @@
       <a 
         href="https://trello.com/b/PgwTQ2uN/test" 
         target="_blank" 
-        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-surface-card hover:bg-[#1a243d] border border-surface-border text-slate-300 hover:text-white transition-colors"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-surface-card hover:bg-[#1a243d] border border-surface-border text-slate-300 hover:text-white transition-colors shrink-0"
+      >
+        <svg class="w-3.5 h-3.5 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.5 2h-15A2.5 2.5 0 002 4.5v15A2.5 2.5 0 004.5 22h15a2.5 2.5 0 002.5-2.5v-15A2.5 2.5 0 0019.5 2zm-9 14.5a1 1 0 01-1 1h-3a1 1 0 01-1-1v-10a1 1 0 011-1h3a1 1 0 011 1v10zm8-4a1 1 0 01-1 1h-3a1 1 0 01-1-1v-6a1 1 0 011-1h3a1 1 0 011 1v6z"/>
+        </svg>
+        Trello
+      </a>
+    </div>
+  </header>
+
+  <!-- Mobile Quick Week Navigation Bar (Horizontal Scrollable Tabs) -->
+  <div class="md:hidden bg-[#090e1a] border-b border-surface-border px-3 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0 sticky top-[53px] z-40 backdrop-blur-md">
+    <button onclick="switchTab('week01')" id="mobile-pill-week01" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-brand-600/20 text-brand-300 border border-brand-500/40 shrink-0 transition-colors">
+      Week 01: Boundary
+    </button>
+    <button onclick="switchTab('week02')" id="mobile-pill-week02" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors">
+      Week 02: Structured Outputs
+    </button>
+    <button onclick="toggleMobileDrawer()" class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 flex items-center gap-1 hover:text-white transition-colors">
+      All Weeks ▾
+    </button>
+  </div>
+
+  <!-- Mobile Slide-out Drawer & Backdrop -->
+  <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity md:hidden"></div>
+  <div id="mobileDrawer" class="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-[#0c1220] border-r border-surface-border z-50 transform -translate-x-full transition-transform duration-200 ease-in-out md:hidden flex flex-col custom-scrollbar overflow-y-auto shadow-2xl">
+    <div class="p-4 border-b border-surface-border flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center font-bold text-white text-xs">
+          AI
+        </div>
+        <span class="text-sm font-semibold text-white">Roadmap Navigation</span>
+      </div>
+      <button onclick="toggleMobileDrawer()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-surface-card" aria-label="Close navigation menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-4 border-b border-surface-border">
+      <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+        <span>Roadmap Progress</span>
+        <span class="font-semibold text-brand-400">Week 2 of 24</span>
+      </div>
+      <div class="w-full bg-[#1e293b] rounded-full h-2">
+        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 8.33%"></div>
+      </div>
+    </div>
+
+    <nav class="p-3 space-y-6 flex-1">
+      <!-- Phase 1 -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2 flex items-center justify-between">
+          <span>Phase 1: Foundations</span>
+          <span class="text-[10px] bg-brand-500/20 text-brand-400 px-1.5 py-0.5 rounded">Active</span>
+        </div>
+        <div class="space-y-1">
+          <button onclick="switchTab('week01')" id="drawer-nav-week01" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium flex items-center justify-between bg-brand-600/15 text-brand-300 border border-brand-500/30 shadow-sm transition-all">
+            <span class="truncate">Week 01: LLM Boundary</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </button>
+          <button onclick="switchTab('week02')" id="drawer-nav-week02" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between">
+            <span class="truncate">Week 02: Structured Outputs</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+          <button class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
+            <span class="truncate">Week 03: Vector Embeddings</span>
+            <span class="text-[10px] text-slate-500">Upcoming</span>
+          </button>
+          <button class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
+            <span class="truncate">Week 04: Production RAG</span>
+            <span class="text-[10px] text-slate-500">Upcoming</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">
+          Phase 2: Autonomous Agents
+        </div>
+        <div class="space-y-1 opacity-50 text-xs text-slate-400 px-3 py-1 space-y-1.5">
+          <div>Week 05: Agent State & Loops</div>
+          <div>Week 06: MCP Architecture</div>
+          <div>Week 07: Long-term Memory</div>
+          <div>Week 08: Multi-Agent Swarms</div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">
+          Phase 3: Fine-Tuning & Alignment
+        </div>
+        <div class="space-y-1 opacity-50 text-xs text-slate-400 px-3 py-1 space-y-1.5">
+          <div>Weeks 09–12: SFT, LoRA & DPO</div>
+        </div>
+      </div>
+
+      <!-- Phase 4-6 -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">
+          Phases 4–6: Scale & Platforms
+        </div>
+        <div class="space-y-1 opacity-50 text-xs text-slate-400 px-3 py-1 space-y-1.5">
+          <div>Weeks 13–16: Optimization & vLLM</div>
+          <div>Weeks 17–20: Multimodal Systems</div>
+          <div>Weeks 21–24: Enterprise Capstone</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-surface-border">
+      <a 
+        href="https://trello.com/b/PgwTQ2uN/test" 
+        target="_blank" 
+        class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg bg-surface-card hover:bg-[#1a243d] border border-surface-border text-slate-300 hover:text-white transition-colors"
       >
         <svg class="w-3.5 h-3.5 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
           <path d="M19.5 2h-15A2.5 2.5 0 002 4.5v15A2.5 2.5 0 004.5 22h15a2.5 2.5 0 002.5-2.5v-15A2.5 2.5 0 0019.5 2zm-9 14.5a1 1 0 01-1 1h-3a1 1 0 01-1-1v-10a1 1 0 011-1h3a1 1 0 011 1v10zm8-4a1 1 0 01-1 1h-3a1 1 0 01-1-1v-6a1 1 0 011-1h3a1 1 0 011 1v6z"/>
@@ -130,20 +273,20 @@
         Trello Board
       </a>
     </div>
-  </header>
+  </div>
 
   <!-- Main Layout -->
   <div class="flex-1 flex max-w-[1800px] w-full mx-auto overflow-hidden">
 
-    <!-- Sidebar Navigation -->
-    <aside class="w-72 bg-surface-sidebar border-r border-surface-border flex flex-col shrink-0 custom-scrollbar overflow-y-auto">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden md:flex flex-col w-72 bg-surface-sidebar border-r border-surface-border shrink-0 custom-scrollbar overflow-y-auto">
       <div class="p-4 border-b border-surface-border">
         <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
           <span>Roadmap Progress</span>
-          <span class="font-semibold text-brand-400">Week 1 of 24</span>
+          <span class="font-semibold text-brand-400">Week 2 of 24</span>
         </div>
         <div class="w-full bg-[#1e293b] rounded-full h-2">
-          <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 4.16%"></div>
+          <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 8.33%"></div>
         </div>
       </div>
 
@@ -212,7 +355,7 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 custom-scrollbar overflow-y-auto px-6 py-8 lg:px-12">
+    <main class="flex-1 custom-scrollbar overflow-y-auto px-3.5 py-6 sm:px-6 lg:px-12 w-full min-w-0">
       
       <!-- Week 01 Content Container -->
       <section id="content-week01" class="tab-content space-y-10">
@@ -1365,6 +1508,22 @@ function sanitizeStringInput(val: string, fieldName: string): void {
       });
     }
 
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById('mobileDrawer');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      if (isOpen) {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      } else {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
     function switchTab(weekId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       const activeContent = document.getElementById('content-' + weekId);
@@ -1372,19 +1531,58 @@ function sanitizeStringInput(val: string, fieldName: string): void {
         activeContent.classList.remove('hidden');
       }
 
-      ['week01', 'week02'].forEach(id => {
+      const weeks = ['week01', 'week02'];
+
+      // Update Desktop Nav
+      weeks.forEach(id => {
         const btn = document.getElementById('nav-' + id);
-        if (!btn) return;
-        if (id === weekId) {
-          btn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-brand-600/15 text-brand-300 border border-brand-500/30 shadow-sm transition-all';
-        } else {
-          btn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between';
+        if (btn) {
+          if (id === weekId) {
+            btn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-brand-600/15 text-brand-300 border border-brand-500/30 shadow-sm transition-all';
+          } else {
+            btn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between';
+          }
         }
       });
+
+      // Update Mobile Drawer Nav
+      weeks.forEach(id => {
+        const btn = document.getElementById('drawer-nav-' + id);
+        if (btn) {
+          if (id === weekId) {
+            btn.className = 'w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium flex items-center justify-between bg-brand-600/15 text-brand-300 border border-brand-500/30 shadow-sm transition-all';
+          } else {
+            btn.className = 'w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between';
+          }
+        }
+      });
+
+      // Update Mobile Pill Bar
+      weeks.forEach(id => {
+        const pill = document.getElementById('mobile-pill-' + id);
+        if (pill) {
+          if (id === weekId) {
+            pill.className = 'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-brand-600/20 text-brand-300 border border-brand-500/40 shrink-0 transition-colors';
+          } else {
+            pill.className = 'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors';
+          }
+        }
+      });
+
+      // Close mobile drawer if open
+      const drawer = document.getElementById('mobileDrawer');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (drawer && !drawer.classList.contains('-translate-x-full')) {
+        drawer.classList.add('-translate-x-full');
+        if (backdrop) backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
 
       if (window.mermaid) {
         window.mermaid.run();
       }
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
