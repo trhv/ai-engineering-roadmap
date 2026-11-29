@@ -109,13 +109,14 @@ Whenever creating an implementation plan (e.g. `PLAN.md` or a structured plan fo
 
 ```markdown
 ### Final Phase: Post-Ticket AI Concept Synthesis & Knowledge Base Update
-- [ ] **Execute Post-Ticket Synthesis:** Run the instructions in [`POST_TICKET_PROMPT.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/POST_TICKET_PROMPT.md).
+- [ ] **Execute Post-Ticket Synthesis:** Run the instructions in [`POST_TICKET_PROMPT.md`](POST_TICKET_PROMPT.md).
 - [ ] **Extract AI Engineering Concepts:** Identify and document applied concepts (System Architecture, Reliability, Security, Tokenomics, Observability, Evals).
 - [ ] **Update Knowledge Base Artifact & Repo Docs:**
   - Update persistent artifact `ai-concepts-knowledge-base.md`.
   - Sync repository file `docs/AI_CONCEPTS_KNOWLEDGE_BASE.md`.
 - [ ] **Update Interactive Web Portal:**
   - Update `docs/index.html` with the new week section, live-rendered Mermaid diagrams, code snippets, copy buttons, search index, and collapsible interview prep accordions.
+  - Ensure all file references use GitHub repository blob links (`https://github.com/trhv/ai-engineering-roadmap/blob/main/...`) so they work seamlessly on GitHub Pages.
 - [ ] **Trello Card Finalization:** Move the ticket's Trello card to the `Done` list and mark as complete.
 ```
 

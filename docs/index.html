@@ -237,7 +237,7 @@
           <div class="flex flex-wrap gap-4 text-xs pt-4 border-t border-surface-border/60">
             <div>
               <span class="text-slate-500 block">Deliverable Directory</span>
-              <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary" class="font-mono text-brand-400 hover:underline">apps/week-01-llm-boundary/</a>
+              <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary" class="font-mono text-brand-400 hover:underline">apps/week-01-llm-boundary/</a>
             </div>
             <div class="border-l border-surface-border/60 pl-4">
               <span class="text-slate-500 block">Trello Card</span>
@@ -331,7 +331,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">1. The Application Boundary & Provider Decoupling</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L22-L89" class="text-brand-400 hover:underline">llm.service.ts#L22-L89</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L22-L89" class="text-brand-400 hover:underline">llm.service.ts#L22-L89</a>
             </div>
           </div>
 
@@ -343,7 +343,7 @@ flowchart LR
               The <strong>Application Boundary</strong> insulates internal software components from upstream instability. Internal controllers never interact with raw provider JSON or vendor SDK types. Instead, requests and responses are strictly constrained to invariant company-owned schemas (<code class="text-brand-300">GenerateRequest</code> / <code class="text-brand-300">GenerateResponse</code>).
             </p>
             <p>
-              <strong>Where validation actually lives:</strong> Zod input validation runs only in the Express route (<a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L55-L58" class="text-brand-400 hover:underline font-mono text-xs">server.ts#L55-L58</a>). <code class="text-brand-300">LlmService.generate()</code> does not validate, so the CLI (<a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/cli.ts#L40-L48" class="text-brand-400 hover:underline font-mono text-xs">cli.ts#L40-L48</a>) and the benchmark harness bypass the checks (e.g. <code class="text-slate-200">--temperature abc</code> becomes <code class="text-slate-200">NaN</code>). In production, the schema check belongs inside the service so every entry point passes the same gate.
+              <strong>Where validation actually lives:</strong> Zod input validation runs only in the Express route (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L55-L58" class="text-brand-400 hover:underline font-mono text-xs">server.ts#L55-L58</a>). <code class="text-brand-300">LlmService.generate()</code> does not validate, so the CLI (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/cli.ts#L40-L48" class="text-brand-400 hover:underline font-mono text-xs">cli.ts#L40-L48</a>) and the benchmark harness bypass the checks (e.g. <code class="text-slate-200">--temperature abc</code> becomes <code class="text-slate-200">NaN</code>). In production, the schema check belongs inside the service so every entry point passes the same gate.
             </p>
           </div>
 
@@ -419,7 +419,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">2. Upstream Error Normalization & Timeout Management</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/errors/app-error.ts#L58-L96" class="text-brand-400 hover:underline">app-error.ts#L58-L96</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/errors/app-error.ts#L58-L96" class="text-brand-400 hover:underline">app-error.ts#L58-L96</a>
             </div>
           </div>
 
@@ -431,7 +431,7 @@ flowchart LR
               By combining an active <code class="text-brand-300">AbortController</code> with deterministic error normalization, raw HTTP statuses (401, 429, 503, ETIMEDOUT) are converted into structured application exceptions (<code class="text-rose-300">TimeoutError</code>, <code class="text-amber-300">RateLimitError</code>, <code class="text-blue-300">ProviderError</code>).
             </p>
             <p>
-              <strong>Known gap:</strong> the catch-all <code class="text-blue-300">ProviderError</code> stores the raw upstream message in <code class="text-slate-200">details.sanitizedReason</code>, scrubbed <em>only</em> of <code class="text-slate-200">AIza…</code> key patterns (<a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95" class="text-brand-400 hover:underline font-mono text-xs">app-error.ts#L93-L95</a>), and the error handler returns <code class="text-slate-200">err.details</code> to the client verbatim (<a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L71-L79" class="text-brand-400 hover:underline font-mono text-xs">server.ts#L71-L79</a>). Internal hostnames, upstream URLs, or echoed prompt fragments still reach the caller. Safer: log the reason server-side by <code class="text-slate-200">requestId</code>, return only <code class="text-slate-200">code</code>, <code class="text-slate-200">message</code>, <code class="text-slate-200">requestId</code>.
+              <strong>Known gap:</strong> the catch-all <code class="text-blue-300">ProviderError</code> stores the raw upstream message in <code class="text-slate-200">details.sanitizedReason</code>, scrubbed <em>only</em> of <code class="text-slate-200">AIza…</code> key patterns (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95" class="text-brand-400 hover:underline font-mono text-xs">app-error.ts#L93-L95</a>), and the error handler returns <code class="text-slate-200">err.details</code> to the client verbatim (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L71-L79" class="text-brand-400 hover:underline font-mono text-xs">server.ts#L71-L79</a>). Internal hostnames, upstream URLs, or echoed prompt fragments still reach the caller. Safer: log the reason server-side by <code class="text-slate-200">requestId</code>, return only <code class="text-slate-200">code</code>, <code class="text-slate-200">message</code>, <code class="text-slate-200">requestId</code>.
             </p>
           </div>
 
@@ -491,7 +491,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">3. Defense-in-Depth Secret Hygiene & Log Redaction</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/logger.service.ts#L17-L26" class="text-brand-400 hover:underline">logger.service.ts#L17-L26</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L1-L46" class="text-brand-400 hover:underline">env.ts#L1-L46</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/logger.service.ts#L17-L26" class="text-brand-400 hover:underline">logger.service.ts#L17-L26</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L1-L46" class="text-brand-400 hover:underline">env.ts#L1-L46</a>
             </div>
           </div>
 
@@ -504,7 +504,7 @@ flowchart LR
             </p>
             <ul class="list-disc pl-5 space-y-2">
               <li>
-                <strong>Config validation is fail-soft, not fail-fast.</strong> <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L33-L43" class="text-brand-400 hover:underline font-mono text-xs">env.ts#L33-L43</a> catches the Zod failure, prints it, and falls back to raw <code class="text-slate-200">process.env</code> values — the server boots with an empty key and only fails (401) on the first real request. Production should exit non-zero at startup.
+                <strong>Config validation is fail-soft, not fail-fast.</strong> <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L33-L43" class="text-brand-400 hover:underline font-mono text-xs">env.ts#L33-L43</a> catches the Zod failure, prints it, and falls back to raw <code class="text-slate-200">process.env</code> values — the server boots with an empty key and only fails (401) on the first real request. Production should exit non-zero at startup.
               </li>
               <li>
                 <strong>Redaction only covers the exact paths listed.</strong> Top-level <code class="text-slate-200">GOOGLE_GENERATIVE_AI_API_KEY</code> and one-level <code class="text-slate-200">*.apiKey</code> are censored, but <code class="text-slate-200">log.info({ env })</code> puts the key at <code class="text-slate-200">env.GOOGLE_GENERATIVE_AI_API_KEY</code>, which matches no path, so it is logged in full. Redaction is a safety net; the real control is never logging config objects.
@@ -548,7 +548,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">4. Tokenomics, Context Budgets & Multi-Tier Routing</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/model-comparison.md" class="text-brand-400 hover:underline">model-comparison.md</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/model-comparison.md" class="text-brand-400 hover:underline">model-comparison.md</a>
             </div>
           </div>
 
@@ -616,7 +616,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">5. AI-Native Observability & Request Tracing</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L14-L35" class="text-brand-400 hover:underline">server.ts#L14-L35</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L14-L35" class="text-brand-400 hover:underline">server.ts#L14-L35</a>
             </div>
           </div>
 
@@ -657,7 +657,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">6. Empirical Evaluation & Capability Benchmarking</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json" class="text-brand-400 hover:underline">prompts.json</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json" class="text-brand-400 hover:underline">prompts.json</a>
             </div>
           </div>
 
@@ -694,7 +694,7 @@ flowchart LR
               <h3 class="text-xl font-bold text-white mt-1">7. Temperature & Sampling Parameters</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L53" class="text-brand-400 hover:underline">llm.service.ts#L53</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L19-L23" class="text-brand-400 hover:underline">prompt.schema.ts#L19-L23</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/cli.ts#L15-L20" class="text-brand-400 hover:underline">cli.ts#L15-L20</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L53" class="text-brand-400 hover:underline">llm.service.ts#L53</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L19-L23" class="text-brand-400 hover:underline">prompt.schema.ts#L19-L23</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/cli.ts#L15-L20" class="text-brand-400 hover:underline">cli.ts#L15-L20</a>
             </div>
           </div>
 
@@ -762,7 +762,7 @@ temperature: params.temperature ?? 0.7,</code></pre>
               <h3 class="text-xl font-bold text-white mt-1">8. Message Roles — System vs User Prompts</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L52" class="text-brand-400 hover:underline">llm.service.ts#L49-L52</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L9-L13" class="text-brand-400 hover:underline">prompt.schema.ts#L9-L13</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L39-L43" class="text-brand-400 hover:underline">prompts.json#L39-L43</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L52" class="text-brand-400 hover:underline">llm.service.ts#L49-L52</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L9-L13" class="text-brand-400 hover:underline">prompt.schema.ts#L9-L13</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L39-L43" class="text-brand-400 hover:underline">prompts.json#L39-L43</a>
             </div>
           </div>
 
@@ -827,7 +827,7 @@ temperature: params.temperature ?? 0.7,</code></pre>
               <h3 class="text-xl font-bold text-white mt-1">9. Context Windows & Stateless Conversation History</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56" class="text-brand-400 hover:underline">llm.service.ts#L49-L56</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L4-L29" class="text-brand-400 hover:underline">prompt.schema.ts#L4-L29</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L32-L38" class="text-brand-400 hover:underline">prompts.json#L32-L38</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56" class="text-brand-400 hover:underline">llm.service.ts#L49-L56</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L4-L29" class="text-brand-400 hover:underline">prompt.schema.ts#L4-L29</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L32-L38" class="text-brand-400 hover:underline">prompts.json#L32-L38</a>
             </div>
           </div>
 
@@ -889,7 +889,7 @@ maxTokens: z.number().int().positive().max(8192).optional(),</code></pre>
               <h3 class="text-xl font-bold text-white mt-1">10. Streaming Responses & Time-to-First-Token</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Not implemented — blocking call at <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56" class="text-brand-400 hover:underline">llm.service.ts#L49-L56</a>
+              Not implemented — blocking call at <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56" class="text-brand-400 hover:underline">llm.service.ts#L49-L56</a>
             </div>
           </div>
 
@@ -960,7 +960,7 @@ const usage = await result.usage;     // only known after the stream ends</code>
               <h3 class="text-xl font-bold text-white mt-1">11. What an LLM Guarantees vs the Application Contract</h3>
             </div>
             <div class="text-xs font-mono bg-[#0b0f19] px-3 py-1.5 rounded-md border border-surface-border text-slate-300">
-              Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L34-L47" class="text-brand-400 hover:underline">prompt.schema.ts#L34-L47</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L65-L76" class="text-brand-400 hover:underline">llm.service.ts#L65-L76</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L22-L26" class="text-brand-400 hover:underline">prompts.json#L22-L26</a>
+              Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L34-L47" class="text-brand-400 hover:underline">prompt.schema.ts#L34-L47</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L65-L76" class="text-brand-400 hover:underline">llm.service.ts#L65-L76</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L22-L26" class="text-brand-400 hover:underline">prompts.json#L22-L26</a>
             </div>
           </div>
 
@@ -1044,7 +1044,7 @@ const usage = await result.usage;     // only known after the stream ends</code>
           <div class="flex flex-wrap gap-4 text-xs pt-4 border-t border-surface-border/60">
             <div>
               <span class="text-slate-500 block">Deliverable Directory</span>
-              <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs" class="font-mono text-brand-400 hover:underline">apps/week-02-structured-outputs/</a>
+              <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs" class="font-mono text-brand-400 hover:underline">apps/week-02-structured-outputs/</a>
             </div>
             <div class="border-l border-surface-border/60 pl-4">
               <span class="text-slate-500 block">Trello Card</span>
@@ -1103,7 +1103,7 @@ flowchart TD
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L10-L58" class="text-brand-400 hover:underline font-mono">task-extractor.service.ts#L10-L58</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L66" class="text-brand-400 hover:underline font-mono">task.schema.ts#L11-L66</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L10-L58" class="text-brand-400 hover:underline font-mono">task-extractor.service.ts#L10-L58</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L66" class="text-brand-400 hover:underline font-mono">task.schema.ts#L11-L66</a></span>
           </div>
 
           <div class="relative group">
@@ -1150,7 +1150,7 @@ flowchart TD
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L81-L100" class="text-brand-400 hover:underline font-mono">tool-executor.service.ts#L81-L100</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68" class="text-brand-400 hover:underline font-mono">agent.service.ts#L45-L68</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L81-L100" class="text-brand-400 hover:underline font-mono">tool-executor.service.ts#L81-L100</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68" class="text-brand-400 hover:underline font-mono">agent.service.ts#L45-L68</a></span>
           </div>
 
           <div class="relative group">
@@ -1195,7 +1195,7 @@ flowchart TD
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L47" class="text-brand-400 hover:underline font-mono">task.schema.ts#L11-L47</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/schema-validation.test.ts#L5-L77" class="text-brand-400 hover:underline font-mono">schema-validation.test.ts#L5-L77</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L47" class="text-brand-400 hover:underline font-mono">task.schema.ts#L11-L47</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/schema-validation.test.ts#L5-L77" class="text-brand-400 hover:underline font-mono">schema-validation.test.ts#L5-L77</a></span>
           </div>
 
           <div class="relative group">
@@ -1232,7 +1232,7 @@ flowchart TD
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L8-L23" class="text-brand-400 hover:underline font-mono">tool-executor.service.ts#L8-L23</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/tool-trust-boundary.test.ts#L25-L68" class="text-brand-400 hover:underline font-mono">tool-trust-boundary.test.ts#L25-L68</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L8-L23" class="text-brand-400 hover:underline font-mono">tool-executor.service.ts#L8-L23</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/tool-trust-boundary.test.ts#L25-L68" class="text-brand-400 hover:underline font-mono">tool-trust-boundary.test.ts#L25-L68</a></span>
           </div>
 
           <div class="relative group">
@@ -1271,7 +1271,7 @@ function sanitizeStringInput(val: string, fieldName: string): void {
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L50-L55" class="text-brand-400 hover:underline font-mono">task-extractor.service.ts#L50-L55</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/eval/eval-report.md#L84-L92" class="text-brand-400 hover:underline font-mono">eval-report.md#L84-L92</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L50-L55" class="text-brand-400 hover:underline font-mono">task-extractor.service.ts#L50-L55</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/eval/eval-report.md#L84-L92" class="text-brand-400 hover:underline font-mono">eval-report.md#L84-L92</a></span>
           </div>
 
           <div class="text-sm text-slate-300 leading-relaxed space-y-3">
@@ -1290,7 +1290,7 @@ function sanitizeStringInput(val: string, fieldName: string): void {
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68" class="text-brand-400 hover:underline font-mono">agent.service.ts#L45-L68</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68" class="text-brand-400 hover:underline font-mono">agent.service.ts#L45-L68</a></span>
           </div>
 
           <div class="text-sm text-slate-300 leading-relaxed space-y-3">
@@ -1309,7 +1309,7 @@ function sanitizeStringInput(val: string, fieldName: string): void {
           </div>
 
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
-            <span>Where: <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/eval/eval-report.md#L94-L100" class="text-brand-400 hover:underline font-mono">eval-report.md#L94-L100</a>, <a href="file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/task-extraction.test.ts#L30-L36" class="text-brand-400 hover:underline font-mono">task-extraction.test.ts#L30-L36</a></span>
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/eval/eval-report.md#L94-L100" class="text-brand-400 hover:underline font-mono">eval-report.md#L94-L100</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/task-extraction.test.ts#L30-L36" class="text-brand-400 hover:underline font-mono">task-extraction.test.ts#L30-L36</a></span>
           </div>
 
           <div class="text-sm text-slate-300 leading-relaxed space-y-3">

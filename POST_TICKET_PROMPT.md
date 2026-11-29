@@ -20,7 +20,7 @@ We have just completed the current Trello ticket. Please execute our post-ticket
    - Maintain a tabbed/navigation bar at the top linking to all tickets (e.g., `[Week 01: LLM Boundary]`, `[Week 02: Tool Calling]`, etc.).
    - Under the tab for the completed ticket, include:
      - **Concept Name & Category** (e.g. Reliability, Model Routing, Prompt Engineering, Evaluation)
-     - **Where We Used It:** Clickable file links with line references (e.g. `[src/services/llm.service.ts](file:///...)`) and a brief code snippet.
+     - **Where We Used It:** Clickable GitHub repository links with line references (e.g. `https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-XX-.../src/services/llm.service.ts#L22-L89` with `target="_blank"`) and a brief code snippet so the links work in both local preview and on the deployed GitHub Pages site (`https://trhv.github.io/ai-engineering-roadmap/`).
      - **In-Depth Explanation:** Technical breakdown of what it is, why it matters in production AI systems, and common interview questions around it.
      - **Failure Modes & Trade-Offs:** What happens when this concept is ignored (e.g., hallucinations, runaway costs, prompt injections).
 
