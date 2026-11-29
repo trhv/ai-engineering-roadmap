@@ -6,10 +6,11 @@ A 24-week structured transition plan and hands-on repository transforming a Seni
 
 ## 🧭 Navigation & Knowledge Base
 
-- **Interactive Web Portal:** Open [`docs/index.html`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/docs/index.html) in your browser for live Mermaid diagrams, concept search, syntax-highlighted code, and collapsible interview prep accordions.
-- **Git Markdown Knowledge Base:** [`docs/AI_CONCEPTS_KNOWLEDGE_BASE.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/docs/AI_CONCEPTS_KNOWLEDGE_BASE.md)
-- **Transition Roadmap Plan:** [`24-week-ai-engineer-transition-plan.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/24-week-ai-engineer-transition-plan.md)
-- **Trello Workflow Rules:** [`AGENTS.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/AGENTS.md)
+- **Live Documentation Portal (GitHub Pages):** [trhv.github.io/ai-engineering-roadmap](https://trhv.github.io/ai-engineering-roadmap/) (live Mermaid architecture diagrams, concept search, syntax-highlighted code, and collapsible interview prep accordions)
+- **Local Web Portal:** Open [`docs/index.html`](docs/index.html) in any browser
+- **Git Markdown Knowledge Base:** [`docs/AI_CONCEPTS_KNOWLEDGE_BASE.md`](docs/AI_CONCEPTS_KNOWLEDGE_BASE.md)
+- **Transition Roadmap Plan:** [`24-week-ai-engineer-transition-plan.md`](24-week-ai-engineer-transition-plan.md)
+- **Trello Workflow Rules:** [`AGENTS.md`](AGENTS.md)
 
 ---
 
@@ -51,17 +52,19 @@ ai-engineering-roadmap/
 ├── AGENTS.md                               # Trello task specifications & guidelines
 ├── POST_TICKET_PROMPT.md                   # Mandatory post-ticket concept synthesis prompt
 ├── docs/
-│   ├── index.html                          # Interactive documentation web portal
-│   └── AI_CONCEPTS_KNOWLEDGE_BASE.md       # Git-tracked markdown knowledge base
+│   ├── index.html                          # Interactive documentation web portal (GitHub Pages)
+│   ├── AI_CONCEPTS_KNOWLEDGE_BASE.md       # Git-tracked markdown knowledge base
+│   └── .nojekyll                           # GitHub Pages configuration
 └── apps/
-    └── week-01-llm-boundary/               # Week 01: LLM APIs & Application Boundary
+    ├── week-01-llm-boundary/               # Week 01: LLM APIs & Application Boundary
+    └── week-02-structured-outputs/         # Week 02: Structured Outputs & Tool Calling
 ```
 
 ---
 
 ## 🚀 Active Weekly Applications
 
-### [Week 01: LLM APIs and the Application Boundary](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary)
+### [Week 01: LLM APIs and the Application Boundary](apps/week-01-llm-boundary)
 - **Focus:** Application boundary wrapper, Zod contracts, timeout handling, secret hygiene, dual-model benchmark comparison, interactive CLI.
 - **Quickstart:**
   ```bash
@@ -71,4 +74,15 @@ ai-engineering-roadmap/
   npm run dev           # Start Express API server
   npm run cli           # Launch interactive REPL
   npm run benchmark     # Run evaluation suite
+  ```
+
+### [Week 02: Structured Outputs, Validation, and Tool Calling](apps/week-02-structured-outputs)
+- **Focus:** Schema enforcement with Zod, function execution boundary, zero-trust sanitization, multi-step agent execution, extraction benchmark.
+- **Quickstart:**
+  ```bash
+  cd apps/week-02-structured-outputs
+  npm install
+  cp .env.example .env  # Add your Gemini key
+  npm test              # Run unit & security test suites
+  npm run eval          # Run evaluation benchmark
   ```

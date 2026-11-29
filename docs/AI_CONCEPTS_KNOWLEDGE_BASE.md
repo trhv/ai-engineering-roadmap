@@ -3,7 +3,7 @@
 > **Living Technical Knowledge Base**  
 > Synthesizing production patterns, trade-offs, architecture decisions, and interview mental models acquired across the 24-week AI Engineering Roadmap.
 >
-> 🌐 **Interactive Web Portal:** Open [`docs/index.html`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/docs/index.html) in your browser for live-rendered Mermaid diagrams, live concept search, syntax-highlighted code with copy buttons, and collapsible interview prep accordions.
+> 🌐 **Interactive Web Portal:** Open [`docs/index.html`](https://github.com/trhv/ai-engineering-roadmap/blob/main/docs/index.html) in your browser for live-rendered Mermaid diagrams, live concept search, syntax-highlighted code with copy buttons, and collapsible interview prep accordions.
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## Week 01: LLM APIs and the Application Boundary
 
-- **Target App:** [`apps/week-01-llm-boundary/`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary)
+- **Target App:** [`apps/week-01-llm-boundary/`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary)
 - **Trello Card:** `[AI Roadmap] Week 01: LLM APIs and the Application Boundary` ([Trello Card](https://trello.com/c/NHEm9FlN/21-ai-roadmap-week-01-llm-apis-and-the-application-boundary))
 - **Primary Stack:** Node.js v24, TypeScript, Vercel AI SDK (`ai` + `@ai-sdk/google`), Express, Zod, Pino
 
@@ -47,9 +47,9 @@ flowchart LR
 **System Architecture & Reliability**
 
 #### Where We Used It
-- Wrapper Service: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L22-L89)
-- Runtime Contracts: [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L3-L47)
-- Express Router: [`server.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L50-L65)
+- Wrapper Service: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L22-L89)
+- Runtime Contracts: [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L3-L47)
+- Express Router: [`server.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L50-L65)
 
 ```typescript
 // apps/week-01-llm-boundary/src/services/llm.service.ts
@@ -85,7 +85,7 @@ In production, treating an LLM like an ordinary deterministic microservice is a 
 The **Application Boundary** is the architectural demarcation line between your deterministic core business logic and non-deterministic foundation model providers. It enforces three core rules:
 1. **Contract Invariance:** Internal consumers never receive raw provider JSON or SDK types. They interact exclusively with strongly typed, company-owned interfaces (`GenerateResponse`).
 2. **Input Sanitization & Boundary Validation:** Upstream requests are validated at the threshold using schemas (e.g. Zod) before touching provider infrastructure, rejecting malicious or malformed inputs without incurring API costs.
-   - **Where validation actually lives in Week 01:** only in the Express route ([`server.ts#L55-L58`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L55-L58)). `LlmService.generate()` itself does not validate, so the CLI ([`cli.ts#L40-L48`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/cli.ts#L40-L48)) and the benchmark harness ([`run-benchmark.ts#L45`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/run-benchmark.ts#L45)) bypass the Zod checks entirely (e.g. `--temperature abc` becomes `NaN` and goes straight to the provider).
+   - **Where validation actually lives in Week 01:** only in the Express route ([`server.ts#L55-L58`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L55-L58)). `LlmService.generate()` itself does not validate, so the CLI ([`cli.ts#L40-L48`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/cli.ts#L40-L48)) and the benchmark harness ([`run-benchmark.ts#L45`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/run-benchmark.ts#L45)) bypass the Zod checks entirely (e.g. `--temperature abc` becomes `NaN` and goes straight to the provider).
    - **Production fix:** move `generateRequestSchema.parse()` inside the service so *every* entry point (HTTP, CLI, queue worker, eval harness) passes through the same gate. A boundary that only one caller respects is not a boundary.
 3. **Provider Agnosticism:** Swapping Google Gemini for Anthropic Claude or OpenAI GPT-4o requires changing only the boundary adapter, leaving all business controllers, databases, and clients untouched.
 
@@ -106,8 +106,8 @@ The **Application Boundary** is the architectural demarcation line between your 
 **Resilience & Fault Tolerance**
 
 #### Where We Used It
-- Normalized Error Hierarchy: [`app-error.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/errors/app-error.ts#L1-L96)
-- Timeout Abort Signal: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L41-L58)
+- Normalized Error Hierarchy: [`app-error.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/errors/app-error.ts#L1-L96)
+- Timeout Abort Signal: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L41-L58)
 
 ```typescript
 // apps/week-01-llm-boundary/src/errors/app-error.ts
@@ -140,7 +140,7 @@ Production boundaries must employ deterministic timeouts using standard primitiv
 
 Furthermore, provider error bodies often leak raw internal infrastructure details or echo back request payloads containing sensitive information. Error normalization catches raw exceptions, maps them into domain-safe error codes (`TIMEOUT_ERROR`, `RATE_LIMIT_ERROR`), and returns clean HTTP statuses (400, 401, 429, 502, 504) to callers.
 
-**Known gap in Week 01 — raw provider message reaches the client:** the catch-all branch builds a `ProviderError` with `details.sanitizedReason` = the raw upstream error message, scrubbed *only* of `AIza…` key patterns ([`app-error.ts#L93-L95`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95)). The centralized error handler then returns `err.details` verbatim in the HTTP body ([`server.ts#L71-L79`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L71-L79)). So internal hostnames, upstream URLs, model/project identifiers, or echoed prompt fragments in a provider error *are* sent to the caller. The safe pattern: log the sanitized reason server-side (keyed by `requestId`) and return only `code`, `message`, and `requestId` to the client.
+**Known gap in Week 01 — raw provider message reaches the client:** the catch-all branch builds a `ProviderError` with `details.sanitizedReason` = the raw upstream error message, scrubbed *only* of `AIza…` key patterns ([`app-error.ts#L93-L95`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95)). The centralized error handler then returns `err.details` verbatim in the HTTP body ([`server.ts#L71-L79`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L71-L79)). So internal hostnames, upstream URLs, model/project identifiers, or echoed prompt fragments in a provider error *are* sent to the caller. The safe pattern: log the sanitized reason server-side (keyed by `requestId`) and return only `code`, `message`, and `requestId` to the client.
 
 #### Common Interview Questions
 - **Q:** *How should an AI backend handle provider 429 Rate Limit responses?*  
@@ -159,9 +159,9 @@ Furthermore, provider error bodies often leak raw internal infrastructure detail
 **AI Security & Compliance**
 
 #### Where We Used It
-- Configuration Validator (incl. fail-soft fallback): [`env.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L1-L46)
-- Pino Logger Redaction: [`logger.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/logger.service.ts#L17-L26)
-- Sanitized Error Masking: [`app-error.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95)
+- Configuration Validator (incl. fail-soft fallback): [`env.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L1-L46)
+- Pino Logger Redaction: [`logger.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/logger.service.ts#L17-L26)
+- Sanitized Error Masking: [`app-error.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/errors/app-error.ts#L93-L95)
 
 ```typescript
 // apps/week-01-llm-boundary/src/services/logger.service.ts
@@ -184,7 +184,7 @@ AI APIs are among the most financially dangerous credentials in software enginee
 
 Defense-in-depth secret hygiene requires multi-layered guarantees:
 1. **Static Isolation:** `.env` files must be ignored at the repository root via `.gitignore`, backed by pre-commit hooks and CI secret scanners (e.g. Gitleaks). Only `.env.example` templates enter version control.
-2. **Configuration Validation (fail-fast vs fail-soft):** [`env.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L7-L16) declares a Zod schema requiring a non-empty `GOOGLE_GENERATIVE_AI_API_KEY`. However, on validation failure it only prints the issues and then **falls back to raw `process.env` values** ([`env.ts#L33-L43`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L33-L43)), so the server boots with an empty key and a non-numeric `PORT`/`MAX_TOKENS` silently becomes the default. This is a deliberate *fail-soft* choice (lets the CLI/tests start during setup), but it means misconfiguration surfaces only on the first real request as a 401. Production services should **fail fast**: exit non-zero at startup so the orchestrator never routes traffic to a broken instance.
+2. **Configuration Validation (fail-fast vs fail-soft):** [`env.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L7-L16) declares a Zod schema requiring a non-empty `GOOGLE_GENERATIVE_AI_API_KEY`. However, on validation failure it only prints the issues and then **falls back to raw `process.env` values** ([`env.ts#L33-L43`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L33-L43)), so the server boots with an empty key and a non-numeric `PORT`/`MAX_TOKENS` silently becomes the default. This is a deliberate *fail-soft* choice (lets the CLI/tests start during setup), but it means misconfiguration surfaces only on the first real request as a 401. Production services should **fail fast**: exit non-zero at startup so the orchestrator never routes traffic to a broken instance.
 3. **Log Redaction:** Pino `redact.paths` censors *only the exact paths listed*. Week 01 lists `req.headers.authorization`, `req.headers['x-api-key']`, top-level `GOOGLE_GENERATIVE_AI_API_KEY`, top-level `apiKey`, and one-level `*.apiKey`. It does **not** catch nested keys: `log.info({ env })` puts the key at `env.GOOGLE_GENERATIVE_AI_API_KEY`, which matches none of these paths, so the key is logged in full. Redaction is a safety net, not a guarantee — the primary control is never logging config or credential-bearing objects, plus adding explicit paths (e.g. `*.GOOGLE_GENERATIVE_AI_API_KEY`) for every known shape.
 4. **Exception Sanitization:** Upstream SDK errors frequently interpolate connection strings or authorization headers into their error strings. Error normalizers must regex-scrub provider key patterns (e.g. `AIza...`) before sending error details to observability tools. Note the regex only covers Google key format, and (see Concept 2) the scrubbed message is still returned to the client — scrubbing keys is not the same as hiding internals.
 
@@ -205,9 +205,9 @@ Defense-in-depth secret hygiene requires multi-layered guarantees:
 **Economics & Model Routing**
 
 #### Where We Used It
-- Token Accounting: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L61-L76)
-- Model Comparison Benchmark: [`model-comparison.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/model-comparison.md#L9-L61)
-- CLI Token Telemetry: [`cli.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/cli.ts#L53-L56)
+- Token Accounting: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L61-L76)
+- Model Comparison Benchmark: [`model-comparison.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/model-comparison.md#L9-L61)
+- CLI Token Telemetry: [`cli.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/cli.ts#L53-L56)
 
 ```typescript
 // apps/week-01-llm-boundary/src/services/llm.service.ts
@@ -261,9 +261,9 @@ Unlike classical computing where API calls have flat infrastructure costs, LLM o
 **Observability & MLOps**
 
 #### Where We Used It
-- Correlation Middleware: [`server.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/server.ts#L14-L35)
-- Contextual Request Logger: [`logger.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/logger.service.ts#L29-L31)
-- Audit Metrics Emission: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L78-L87)
+- Correlation Middleware: [`server.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/server.ts#L14-L35)
+- Contextual Request Logger: [`logger.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/logger.service.ts#L29-L31)
+- Audit Metrics Emission: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L78-L87)
 
 ```typescript
 // apps/week-01-llm-boundary/src/server.ts
@@ -300,9 +300,9 @@ AI-native observability requires binding every transaction to a unique correlati
 **Evaluation & Quality Assurance**
 
 #### Where We Used It
-- Benchmark Dataset: [`prompts.json`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L1-L54)
-- Automated Harness: [`run-benchmark.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/run-benchmark.ts)
-- Analysis Report: [`model-comparison.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/model-comparison.md)
+- Benchmark Dataset: [`prompts.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L1-L54)
+- Automated Harness: [`run-benchmark.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/run-benchmark.ts)
+- Analysis Report: [`model-comparison.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/model-comparison.md)
 
 ```json
 // apps/week-01-llm-boundary/eval/prompts.json (Excerpt)
@@ -340,9 +340,9 @@ In traditional software, deterministic unit tests pass or fail with binary certa
 **Prompt Engineering & Generation Control**
 
 #### Where We Used It
-- Default applied per request: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L53)
-- Allowed range enforced at the HTTP boundary: [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L19-L23)
-- CLI flag (unvalidated `parseFloat`): [`cli.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/cli.ts#L15-L20)
+- Default applied per request: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L53)
+- Allowed range enforced at the HTTP boundary: [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L19-L23)
+- CLI flag (unvalidated `parseFloat`): [`cli.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/cli.ts#L15-L20)
 
 ```typescript
 // apps/week-01-llm-boundary/src/schemas/prompt.schema.ts
@@ -386,9 +386,9 @@ Valid ranges are provider-specific (Gemini: 0–2; Anthropic: 0–1), which is w
 **Prompt Engineering & Security**
 
 #### Where We Used It
-- System and user prompts passed as separate fields: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L52)
-- Separate schema field with its own length cap: [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L9-L13)
-- Injection test case: [`prompts.json`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L39-L43)
+- System and user prompts passed as separate fields: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L52)
+- Separate schema field with its own length cap: [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L9-L13)
+- Injection test case: [`prompts.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L39-L43)
 
 ```typescript
 // apps/week-01-llm-boundary/src/services/llm.service.ts
@@ -430,10 +430,10 @@ The Vercel AI SDK maps `system` to each provider's native field (Gemini `systemI
 **Context Management & Tokenomics**
 
 #### Where We Used It
-- Single-turn call, no `messages` history: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56)
-- Input size caps (characters, not tokens): [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L4-L13)
-- Output budget cap: [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L24-L29), default from [`env.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/config/env.ts#L15)
-- Long repeated-input test: [`prompts.json`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L32-L38)
+- Single-turn call, no `messages` history: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56)
+- Input size caps (characters, not tokens): [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L4-L13)
+- Output budget cap: [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L24-L29), default from [`env.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/config/env.ts#L15)
+- Long repeated-input test: [`prompts.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L32-L38)
 
 ```typescript
 // apps/week-01-llm-boundary/src/schemas/prompt.schema.ts
@@ -470,7 +470,7 @@ Week 01 is deliberately **single-turn**: one `prompt` string, no history. Its li
 **Latency & User Experience**
 
 #### Where We Used It
-- **Not implemented in Week 01.** The service uses the blocking `generateText` call: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56). The client waits for the whole answer, and `latencyMs` measures total time only.
+- **Not implemented in Week 01.** The service uses the blocking `generateText` call: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L49-L56). The client waits for the whole answer, and `latencyMs` measures total time only.
 
 ```typescript
 // Reference sketch — NOT in the repo (Vercel AI SDK v4)
@@ -521,9 +521,9 @@ Week 01 chose `generateText` because it keeps error handling and logging simple.
 **Reliability & System Design**
 
 #### Where We Used It
-- Response contract type (defined but **not** checked at runtime): [`prompt.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L34-L47)
-- Contract assembled by the service: [`llm.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/src/services/llm.service.ts#L65-L76)
-- Format-following probe (JSON only, no code fences): [`prompts.json`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-01-llm-boundary/eval/prompts.json#L22-L26)
+- Response contract type (defined but **not** checked at runtime): [`prompt.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/schemas/prompt.schema.ts#L34-L47)
+- Contract assembled by the service: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/src/services/llm.service.ts#L65-L76)
+- Format-following probe (JSON only, no code fences): [`prompts.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-01-llm-boundary/eval/prompts.json#L22-L26)
 
 ```typescript
 // apps/week-01-llm-boundary/src/services/llm.service.ts
@@ -565,7 +565,7 @@ The **application contract** is what *your* service promises its callers, and it
 
 ## Week 02: Structured Outputs, Validation, and Tool Calling
 
-- **Target App:** [`apps/week-02-structured-outputs/`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs)
+- **Target App:** [`apps/week-02-structured-outputs/`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs)
 - **Trello Card:** `[AI Roadmap] Week 02: Structured outputs, validation, and tool calling` ([Trello Card](https://trello.com/c/t2EUpfej/22-ai-roadmap-week-02-structured-outputs-validation-and-tool-calling))
 - **Primary Stack:** Node.js v22 LTS, TypeScript, Vercel AI SDK (`ai` + `@ai-sdk/google`), Express, Zod 3.24, Pino
 
@@ -603,8 +603,8 @@ flowchart TD
 **System Architecture & Reliability**
 
 #### Where We Used It
-- Extraction Service: [`task-extractor.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L10-L58)
-- Domain Schemas: [`task.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L66)
+- Extraction Service: [`task-extractor.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L10-L58)
+- Domain Schemas: [`task.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L66)
 
 ```typescript
 // apps/week-02-structured-outputs/src/services/task-extractor.service.ts
@@ -645,8 +645,8 @@ Modern structured output works at the **token decoding level**:
 **System Architecture & Security**
 
 #### Where We Used It
-- Application Tools Definition: [`tool-executor.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L81-L100)
-- Multi-Step Agent Execution: [`agent.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68)
+- Application Tools Definition: [`tool-executor.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L81-L100)
+- Multi-Step Agent Execution: [`agent.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68)
 
 ```typescript
 // apps/week-02-structured-outputs/src/services/tool-executor.service.ts
@@ -694,9 +694,9 @@ In production tool calling:
 **Reliability & Data Validation**
 
 #### Where We Used It
-- Task Schema: [`task.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L47)
-- Tool Arguments Schemas: [`tools.schema.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/schemas/tools.schema.ts#L4-L49)
-- Unit Tests: [`schema-validation.test.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/schema-validation.test.ts#L5-L77)
+- Task Schema: [`task.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/schemas/task.schema.ts#L11-L47)
+- Tool Arguments Schemas: [`tools.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/schemas/tools.schema.ts#L4-L49)
+- Unit Tests: [`schema-validation.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/schema-validation.test.ts#L5-L77)
 
 ```typescript
 // apps/week-02-structured-outputs/src/schemas/task.schema.ts
@@ -733,9 +733,9 @@ TypeScript types disappear at runtime. Relying solely on compile-time interfaces
 **Security & Guardrails**
 
 #### Where We Used It
-- Sanitizer & Boundary Check: [`tool-executor.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L8-L23)
-- Custom Security Errors: [`app-errors.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/errors/app-errors.ts#L22-L26)
-- Security Test Suite: [`tool-trust-boundary.test.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/tool-trust-boundary.test.ts#L25-L68)
+- Sanitizer & Boundary Check: [`tool-executor.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/tool-executor.service.ts#L8-L23)
+- Custom Security Errors: [`app-errors.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/errors/app-errors.ts#L22-L26)
+- Security Test Suite: [`tool-trust-boundary.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/tool-trust-boundary.test.ts#L25-L68)
 
 ```typescript
 // apps/week-02-structured-outputs/src/services/tool-executor.service.ts
@@ -775,9 +775,9 @@ Our implementation enforces a **Zero-Trust Boundary**:
 **Reliability & Evaluation**
 
 #### Where We Used It
-- Semantic Verification: [`task-extractor.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L50-L55)
-- Evaluation Benchmark: [`eval-report.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/eval/eval-report.md#L84-L92)
-- Test Scenarios: [`test-inputs.json`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/eval/test-inputs.json#L85-L130)
+- Semantic Verification: [`task-extractor.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/task-extractor.service.ts#L50-L55)
+- Evaluation Benchmark: [`eval-report.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/eval/eval-report.md#L84-L92)
+- Test Scenarios: [`test-inputs.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/eval/test-inputs.json#L85-L130)
 
 #### In-Depth Explanation
 A critical interview and production insight: **Schema compliance does not mean task correctness.**
@@ -801,7 +801,7 @@ Similarly, an input containing only emojis (`🔥🔥🔥 🚀🚀🚀 !!!`) can
 **Agent Architecture & Reliability**
 
 #### Where We Used It
-- Agent Service: [`agent.service.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68)
+- Agent Service: [`agent.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/src/services/agent.service.ts#L45-L68)
 
 ```typescript
 // apps/week-02-structured-outputs/src/services/agent.service.ts
@@ -831,8 +831,8 @@ When an agent is equipped with tools, solving a user's problem frequently requir
 **Tokenomics & Infrastructure Resilience**
 
 #### Where We Used It
-- Quota Logging & Benchmark Analysis: [`eval-report.md`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/eval/eval-report.md#L94-L100)
-- Graceful Test Fallback: [`task-extraction.test.ts`](file:///home/arye/Documents/private/repos/ai-engineering-roadmap/apps/week-02-structured-outputs/tests/task-extraction.test.ts#L30-L36)
+- Quota Logging & Benchmark Analysis: [`eval-report.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/eval/eval-report.md#L94-L100)
+- Graceful Test Fallback: [`task-extraction.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-02-structured-outputs/tests/task-extraction.test.ts#L30-L36)
 
 #### In-Depth Explanation
 During our 20-case evaluation benchmark against Google Gemini free-tier infrastructure, we hit a live provider constraint:
