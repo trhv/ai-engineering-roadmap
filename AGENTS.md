@@ -2,19 +2,21 @@
 
 This repository contains the 24-week transition plan from Senior Full-Stack Developer to AI Engineer (`24-week-ai-engineer-transition-plan.md`).
 
-Whenever creating, updating, or managing roadmap tasks in Trello, always adhere to the following specification.
+Whenever referencing, reading, creating, updating, or managing roadmap tickets/tasks in Trello, always fetch from and target the **AI Roadmap** board specified below.
 
 ---
 
 ## 1. Trello Target Configuration
 
-- **Board Name:** `test`
-  - Board URL: `https://trello.com/b/PgwTQ2uN/test`
-  - Board ARI: `ari:cloud:trello::board/workspace/6af36d9784ddb105dadd5adb/6af36f16af157074b2818bc1`
-- **Default List:** `ToDo`
-  - List ARI: `ari:cloud:trello::list/workspace/6af36d9784ddb105dadd5adb/6af95f6092cc13dfa0e90e1d`
+- **Board Name:** `AI Roadmap`
+  - Board URL: `https://trello.com/b/cshra8Tx/ai-roadmap`
+  - Board ARI: `ari:cloud:trello::board/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9498`
+- **Lists:**
+  - **Default List (`ToDo`):** `ari:cloud:trello::list/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9495`
+  - **`In Progress`:** `ari:cloud:trello::list/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9496`
+  - **`Done`:** `ari:cloud:trello::list/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9497`
 - **Identifying Label:** `AI Course` (Color: `sky`)
-  - Label ARI: `ari:cloud:trello::label/workspace/6af36d9784ddb105dadd5adb/6af96140ee45ccb644fcd2d2`
+  - Label ARI: `ari:cloud:trello::label/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9624`
 
 ---
 
@@ -96,7 +98,7 @@ For every created card, attach two interactive Trello checklists using `trelloWr
 ## 5. Tool Sequence for Creating Cards
 
 1. Call `trelloWriteCard` with `action: "create"`, `listId`, `name`, `desc`, and `pos: "bottom"` (or `"top"`).
-2. Call `trelloWriteCard` with `action: "attach_label"`, `cardId`, and `labelId: "ari:cloud:trello::label/workspace/6af36d9784ddb105dadd5adb/6af96140ee45ccb644fcd2d2"`.
+2. Call `trelloWriteCard` with `action: "attach_label"`, `cardId`, and `labelId: "ari:cloud:trello::label/workspace/6af36d9784ddb105dadd5adb/6b2bf39c7c1b7a365b0b9624"`.
 3. Call `trelloWriteChecklist` with `action: "create"` to add checklist `Build Tasks`, followed by `add_item` for each step.
 4. Call `trelloWriteChecklist` with `action: "create"` to add checklist `Definition of Done`, followed by `add_item` for each item.
 5. Report the card name and verbatim URL back to the user.
