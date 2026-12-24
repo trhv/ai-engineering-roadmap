@@ -270,31 +270,31 @@ items, and prepare a draft update.
 
 ### Required features
 
--   [ ] Chat interface or CLI.
--   [ ] Streaming responses.
--   [ ] Persisted conversation history.
--   [ ] Structured output for at least one workflow.
--   [ ] At least two safe tools.
--   [ ] Input validation and clear error handling.
--   [ ] Unit and integration tests.
--   [ ] Basic logging and usage tracking.
+-   [x] Chat interface or CLI.
+-   [x] Streaming responses.
+-   [x] Persisted conversation history.
+-   [x] Structured output for at least one workflow.
+-   [x] At least two safe tools.
+-   [x] Input validation and clear error handling.
+-   [x] Unit and integration tests.
+-   [x] Basic logging and usage tracking.
 
 ### Stretch goals
 
--   [ ] Add user feedback (helpful / not helpful).
--   [ ] Add prompt versioning.
--   [ ] Add a small regression test set.
--   [ ] Add a human confirmation step before a write action.
+-   [x] Add user feedback (helpful / not helpful).
+-   [x] Add prompt versioning.
+-   [x] Add a small regression test set.
+-   [x] Add a human confirmation step before a write action.
 
 ### Definition of Done
 
--   [ ] A stranger can run the project using the README.
--   [ ] A demo video or screenshots show the happy path and one failure
+-   [x] A stranger can run the project using the README.
+-   [x] A demo video or screenshots show the happy path and one failure
     path.
--   [ ] The README includes architecture, limitations, and security
+-   [x] The README includes architecture, limitations, and security
     decisions.
--   [ ] At least 20 test cases are documented.
--   [ ] The project is tagged as `project-1`.
+-   [x] At least 20 test cases are documented.
+-   [x] The project is tagged as `project-1`.
 
 ------------------------------------------------------------------------
 

@@ -170,6 +170,9 @@
     <button onclick="switchTab('week03')" id="mobile-pill-week03" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors">
       Week 03: Streaming &amp; State
     </button>
+    <button onclick="switchTab('week04')" id="mobile-pill-week04" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors">
+      Week 04: Project 1
+    </button>
     <button onclick="toggleMobileDrawer()" class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 flex items-center gap-1 hover:text-white transition-colors">
       All Weeks ▾
     </button>
@@ -195,10 +198,10 @@
     <div class="p-4 border-b border-surface-border">
       <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
         <span>Roadmap Progress</span>
-        <span class="font-semibold text-brand-400">Week 3 of 24</span>
+        <span class="font-semibold text-brand-400">Week 4 of 24</span>
       </div>
       <div class="w-full bg-[#1e293b] rounded-full h-2">
-        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 12.5%"></div>
+        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 16.67%"></div>
       </div>
     </div>
 
@@ -222,9 +225,9 @@
             <span class="truncate">Week 03: Streaming &amp; State</span>
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
-          <button class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
+          <button onclick="switchTab('week04')" id="drawer-nav-week04" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between">
             <span class="truncate">Week 04: Portfolio Project 1</span>
-            <span class="text-[10px] text-slate-500">Upcoming</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
         </div>
       </div>
@@ -287,10 +290,10 @@
       <div class="p-4 border-b border-surface-border">
         <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
           <span>Roadmap Progress</span>
-          <span class="font-semibold text-brand-400">Week 2 of 24</span>
+          <span class="font-semibold text-brand-400">Week 4 of 24</span>
         </div>
         <div class="w-full bg-[#1e293b] rounded-full h-2">
-          <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 8.33%"></div>
+          <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 16.67%"></div>
         </div>
       </div>
 
@@ -314,9 +317,9 @@
               <span class="truncate">Week 03: Streaming &amp; State</span>
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </button>
-            <button class="w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
+            <button onclick="switchTab('week04')" id="nav-week04" class="w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between">
               <span class="truncate">Week 04: Portfolio Project 1</span>
-              <span class="text-[10px] text-slate-500">Upcoming</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </button>
           </div>
         </div>
@@ -1793,6 +1796,247 @@ res.on('close', onClientClose);</code></pre>
 
       </section>
 
+      <!-- Week 04 Content Container -->
+      <section id="content-week04" class="tab-content hidden space-y-8">
+
+        <!-- Hero Card -->
+        <div class="bg-gradient-to-br from-[#131c31] via-[#11192c] to-[#0f172a] border border-brand-500/20 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Phase 1 Capstone · project-1</span>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">AI SDK v5 · PostgreSQL · HITL</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-2">
+            Week 04: Portfolio Project 1 — EngOps AI Assistant
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed mb-5">
+            Synthesizes Phase 1 into a full-stack Engineering Team AI Assistant with SSE streaming chat, PostgreSQL persistence, Zod-validated structured issue triage, safe read/write tools gated by human-in-the-loop confirmation, semantic prompt versioning with SHA-256 hashes, user feedback telemetry, and a 24-case regression suite (100% pass rate on live Gemini 2.5 Flash).
+          </p>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="bg-surface-bg/70 px-3 py-1.5 rounded-lg border border-surface-border">
+              App: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant" target="_blank" class="font-mono text-brand-400 hover:underline">apps/week-04-portfolio-project-1-ai-assistant/</a>
+            </span>
+            <span class="bg-surface-bg/70 px-3 py-1.5 rounded-lg border border-surface-border">
+              <a href="https://trello.com/c/sGDthtKO/23-ai-roadmap-week-04-portfolio-project-1-ai-assistant" target="_blank" class="text-blue-400 hover:underline flex items-center gap-1">
+                Week 04 Card ↗
+              </a>
+            </span>
+            <span class="bg-surface-bg/70 px-3 py-1.5 rounded-lg border border-surface-border text-emerald-400 font-medium">
+              24/24 Regression Eval Pass · 15/15 Tests Pass
+            </span>
+          </div>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <div class="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold text-white">End-to-End Portfolio Project 1 Architecture</h3>
+            <span class="text-xs text-slate-400 font-mono">Streaming + Structured + HITL Gate</span>
+          </div>
+          <pre class="mermaid">
+flowchart LR
+  UI["Web UI &amp; CLI"] --&gt;|HTTP + X-User-Id| API["Express API Boundary"]
+  API --&gt; CHAT["ChatAssistantService (SSE)"]
+  API --&gt; TRIAGE["TriageWorkflowService (Zod)"]
+  API --&gt; CONFIRM["POST /api/actions/:id/confirm"]
+  CHAT --&gt; REG["Prompt Registry (v1.0.0 / v1.1.0 + SHA-256)"]
+  TRIAGE --&gt; REG
+  CHAT --&gt; LLM["GeminiLlmProvider (AI SDK v5)"]
+  TRIAGE --&gt; LLM
+  LLM --&gt;|Tool Proposal| TOOLS["ToolExecutorService (Allowlist + Policy)"]
+  TOOLS --&gt;|Read-Only SQL| PG[("PostgreSQL 16")]
+  TOOLS --&gt;|Staged Write| PENDING["pending_actions"]
+  CONFIRM --&gt;|FOR UPDATE Tx| DRAFTS["draft_updates"]
+  PENDING -.-&gt; CONFIRM
+  CHAT --&gt; PG
+  TRIAGE --&gt; PG
+          </pre>
+        </div>
+
+        <!-- Concept 1 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.1</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Human-in-the-Loop (HITL) Confirmation Gate &amp; Atomic Staged Writes</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">Safety &amp; Agent Architecture</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/tool-executor.service.ts#L168-L224" target="_blank" class="text-brand-400 hover:underline font-mono">tool-executor.service.ts#L168-L224</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/action.repository.ts#L153-L250" target="_blank" class="text-brand-400 hover:underline font-mono">action.repository.ts#L153-L250</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L316-L337" target="_blank" class="text-brand-400 hover:underline font-mono">server.ts#L316-L337</a></span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="font-mono">src/db/repositories/action.repository.ts</span>
+              <button onclick="copyCode(this)" class="px-2 py-0.5 rounded bg-surface-bg border border-surface-border hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const existingRes = await client.query&lt;PendingActionRow&gt;(
+  `SELECT id, conversation_id, message_id, user_id, tool_name, payload_json,
+          status, decision_reason, result_json, created_at, resolved_at
+   FROM pending_actions
+   WHERE id = $1 AND user_id = $2
+   FOR UPDATE`,
+  [input.actionId, input.userId],
+);
+
+if (!existingRes.rows[0]) {
+  throw new NotFoundError(`Pending action "${input.actionId}" was not found`);
+}
+if (existingRes.rows[0].status !== 'pending_confirmation') {
+  throw new ConflictError(
+    `Pending action "${input.actionId}" is already ${existingRes.rows[0].status} and cannot be modified again`,
+    { currentStatus: existingRes.rows[0].status },
+  );
+}</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Zero Direct Model Writes:</strong> Read-only tools (<code>searchIssues</code>, <code>getIssueDetails</code>) run immediately via parameterized SQL, whereas <code>createDraftUpdate</code> only stages a row in <code>pending_actions</code> (<code>pending_confirmation</code>) and emits an SSE <code>confirmation_required</code> event. The actual write into <code>draft_updates</code> executes only when the authenticated owner explicitly approves via <code>POST /api/actions/:actionId/confirm</code> inside a <code>BEGIN/COMMIT</code> transaction guarded by <code>FOR UPDATE</code> and a single-transition check (<code>409 Conflict</code> on replay).</p>
+            <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
+              <strong>Known gap:</strong> <code>pending_actions</code> rows do not currently expire via an <code>expires_at</code> TTL sweep, so abandoned drafts remain <code>pending_confirmation</code> indefinitely. Production fix: add a 24h TTL column and return <code>410 Gone</code> after expiry.
+            </div>
+          </div>
+
+          <div class="border border-surface-border/60 rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full px-4 py-3 text-left text-xs font-semibold text-slate-200 bg-surface-bg/50 hover:bg-surface-bg flex items-center justify-between transition-colors">
+              <span>Interview Prep: Why enforce HITL in a database state machine instead of chat text?</span>
+              <svg class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="hidden px-4 py-3 text-xs text-slate-300 bg-surface-bg/30 leading-relaxed space-y-2">
+              <p>Prompt-based confirmation ("reply YES to proceed") can be bypassed by indirect prompt injection or model hallucination and provides no concurrency protection. A server-enforced <code>pending_actions</code> table with <code>FOR UPDATE</code> locking guarantees no write occurs without an authenticated human API call and prevents double execution on retries.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept 2 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.2</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Immutable Prompt Versioning &amp; SHA-256 Content Hashing</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Prompt Engineering &amp; Governance</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/prompts/registry.ts#L16-L144" target="_blank" class="text-brand-400 hover:underline font-mono">registry.ts#L16-L144</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L126-L137" target="_blank" class="text-brand-400 hover:underline font-mono">server.ts#L126-L137</a></span>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p>Every prompt (<code>assistant_chat</code>, <code>issue_triage</code>) is registered under explicit semantic versions (<code>v1.0.0</code>, <code>v1.1.0</code>) paired with a deterministic 16-char SHA-256 hash persisted on every <code>messages</code> and <code>usage_logs</code> row. When we refined <code>issue_triage</code> <code>v1.1.0</code> to explicitly capture disputed stakeholder severities in <code>ambiguities[]</code>, its hash shifted from <code>57ed9628431cb9f3</code> to <code>afd29ae15e841c19</code> and our live 24-case eval jumped from <strong>23/24 (95.8%)</strong> to <strong>24/24 (100.0%)</strong>.</p>
+            <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
+              <strong>Known gap:</strong> Editing a prompt in-place under an existing version label updates its hash without blocking the deploy. Production registries enforce immutable version locking in CI or a dedicated prompt registry DB.
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept 3 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.3</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Dual-Mode Boundary: Streaming Chat + Zod-Validated Structured Triage</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">System Architecture &amp; Contracts</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/triage.service.ts#L48-L216" target="_blank" class="text-brand-400 hover:underline font-mono">triage.service.ts#L48-L216</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/chat.service.ts#L81-L340" target="_blank" class="text-brand-400 hover:underline font-mono">chat.service.ts#L81-L340</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/schemas/assistant.schema.ts#L17-L56" target="_blank" class="text-brand-400 hover:underline font-mono">assistant.schema.ts#L17-L56</a></span>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p>Combines open-ended SSE streaming chat (with multi-step tools and disconnect cancellation) alongside a strictly typed workflow endpoint (<code>POST /api/workflows/triage-issue</code>) that wraps raw text in <code>&lt;untrusted_issue_input&gt;</code> delimiters and validates model output via <code>IssueTriageSchema.safeParse()</code> before returning HTTP <code>200</code> (or <code>422 STRUCTURED_OUTPUT_INVALID</code> on violation).</p>
+            <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
+              <strong>Known gaps:</strong> <code>applyContextWindowBudget</code> (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/chat.service.ts#L18-L46" target="_blank" class="underline font-mono">chat.service.ts#L18-L46</a>) uses truncation instead of Week 03's rolling summarization; chat turns do not yet enforce <code>Idempotency-Key</code> deduplication; and <code>requireUserMiddleware</code> (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/middleware/auth.middleware.ts#L10-L24" target="_blank" class="underline font-mono">auth.middleware.ts#L10-L24</a>) uses a demo <code>X-User-Id</code> header instead of verified JWT auth.
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept 4 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.4</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">AI SDK v5 Multi-Step Tool Calling &amp; Gemini <code>thought_signature</code> Protocol</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">SDK Internals &amp; Model Integration</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/llm.service.ts#L80-L193" target="_blank" class="text-brand-400 hover:underline font-mono">llm.service.ts#L80-L193</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/package.json#L32-L42" target="_blank" class="text-brand-400 hover:underline font-mono">package.json#L32-L42</a></span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="font-mono">src/services/llm.service.ts</span>
+              <button onclick="copyCode(this)" class="px-2 py-0.5 rounded bg-surface-bg border border-surface-border hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const result = streamText({
+  model: this.google(modelName),
+  system: input.system,
+  messages: input.messages,
+  maxOutputTokens: input.maxTokens ?? env.MAX_OUTPUT_TOKENS,
+  abortSignal: input.abortSignal,
+  maxRetries: 2,
+  stopWhen: stepCountIs(4),
+  tools: {
+    searchIssues: tool({
+      description: 'Read-only search over tracked engineering issues by keyword, severity (P0-P3), or status.',
+      inputSchema: SearchIssuesInputSchema,
+      execute: async (args) =&gt; input.executeTool('searchIssues', args),
+    }),
+    ...
+  },
+});</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Real-World Bug Caught in Live Verification:</strong> Under AI SDK v4 (<code>@ai-sdk/google@1.1.20</code>), live multi-step tool calls on <code>gemini-2.5-flash</code> failed with HTTP <code>400</code>: <em>"Function call is missing a thought_signature in functionCall parts"</em>, while mock unit tests passed 100%. Upgrading to <strong>AI SDK v5 (<code>ai@5.0.303</code> + <code>@ai-sdk/google@2.0.116</code>)</strong> properly round-trips Gemini <code>thought_signature</code> fields across tool steps, uses <code>stopWhen: stepCountIs(4)</code> + <code>inputSchema</code>, and exposes <code>result.totalUsage</code> (<code>inputTokens</code> / <code>outputTokens</code>) aggregated across all steps.</p>
+          </div>
+        </article>
+
+        <!-- Concept 5 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.5</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Closed-Loop User Feedback &amp; Prompt-Sliced Telemetry</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Observability &amp; Product Evals</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/feedback.repository.ts#L36-L67" target="_blank" class="text-brand-400 hover:underline font-mono">feedback.repository.ts#L36-L67</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/usage.repository.ts#L79-L195" target="_blank" class="text-brand-400 hover:underline font-mono">usage.repository.ts#L79-L195</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L348-L390" target="_blank" class="text-brand-400 hover:underline font-mono">server.ts#L348-L390</a></span>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><code>POST /api/messages/:messageId/feedback</code> enforces ownership (<code>403</code> for other users) and assistant-only targets (<code>400</code> on user turns), upserting <code>helpful</code> / <code>not_helpful</code> ratings via <code>UNIQUE (message_id, user_id)</code>. <code>GET /api/analytics/usage</code> joins <code>message_feedback</code> against <code>messages.prompt_version</code> and <code>usage_logs</code> so engineers can compare helpfulness rate, failure count, latency, and token cost across prompt versions.</p>
+          </div>
+        </article>
+
+        <!-- Concept 6 -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-2xl p-6 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-brand-400">CONCEPT 4.6</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Tiered 24-Case Regression Evaluation Suite (Offline CI + Live Gemini)</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Evaluation &amp; Release Gating</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/regression-dataset.json#L1-L366" target="_blank" class="text-brand-400 hover:underline font-mono">regression-dataset.json</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/run-regression-eval.ts#L36-L261" target="_blank" class="text-brand-400 hover:underline font-mono">run-regression-eval.ts#L36-L261</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/regression-report.md#L1-L34" target="_blank" class="text-brand-400 hover:underline font-mono">regression-report.md</a></span>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p>Separates zero-cost deterministic boundary/tool/policy checks (<code>npm run eval</code>, 12 cases, &lt;15ms) from full live Gemini semantic &amp; adversarial evaluation (<code>npm run eval:live</code>, 24 cases total). Latest measured run (<code>2026-12-24</code>, <code>gemini-2.5-flash</code>, <code>v1.1.0</code> hash <code>afd29ae15e841c19</code>): <strong>24 / 24 passed (100.0%)</strong> across 6 triage happy paths, 4 ambiguous inputs, 5 adversarial/injection cases, 5 tool &amp; HITL policy checks, and 4 HTTP validation checks (live triage latency 1,317–8,691 ms).</p>
+          </div>
+        </article>
+
+      </section>
+
     </main>
   </div>
 
@@ -1862,7 +2106,7 @@ res.on('close', onClientClose);</code></pre>
         activeContent.classList.remove('hidden');
       }
 
-      const weeks = ['week01', 'week02', 'week03'];
+      const weeks = ['week01', 'week02', 'week03', 'week04'];
 
       // Update Desktop Nav
       weeks.forEach(id => {

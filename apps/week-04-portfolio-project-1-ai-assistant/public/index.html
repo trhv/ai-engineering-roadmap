@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngOps AI Assistant — Portfolio Project 1</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #17233d;
+      --border: #243456;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    label.ctrl {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    select, input[type="text"], textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    button.danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+    button.success {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      overflow: hidden;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .sidebar-section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+    }
+    .conv-list, .issue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .conv-item, .issue-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .conv-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .conv-item .meta, .issue-item .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 16px 20px;
+      gap: 12px;
+    }
+    .panel-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      gap: 12px;
+    }
+    .panel-view.active { display: flex; }
+    .error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      font-size: 13px;
+    }
+    .error-banner.visible { display: block; }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      max-width: 920px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #172a46;
+      border-color: #2c4a75;
+    }
+    .msg.assistant { align-self: flex-start; width: 100%; }
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .msg-body {
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .tool-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .badge.p0 { border-color: var(--red); color: var(--red); }
+    .badge.p1 { border-color: var(--amber); color: var(--amber); }
+    .badge.p2 { border-color: var(--accent); color: var(--accent); }
+    .badge.p3 { border-color: var(--green); color: var(--green); }
+    .badge.staged { border-color: var(--amber); color: var(--amber); }
+    .badge.executed { border-color: var(--green); color: var(--green); }
+    .badge.denied { border-color: var(--red); color: var(--red); }
+    .confirm-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+    .confirm-card.approved {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .confirm-card.rejected {
+      background: rgba(248, 113, 113, 0.08);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+    .confirm-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: var(--amber);
+    }
+    .confirm-card.approved h4 { color: var(--green); }
+    .confirm-card.rejected h4 { color: var(--red); }
+    .confirm-card pre {
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 6px 0 10px 0;
+    }
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .feedback-bar button {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+    .feedback-bar button.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: var(--radius);
+    }
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 54px;
+    }
+    .triage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi .label { font-size: 11.5px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">PROJECT-1</span>
+      <h1>EngOps AI Assistant</h1>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="chat">Streaming Chat &amp; Tools</button>
+      <button class="tab-btn" data-tab="triage">Structured Issue Triage</button>
+      <button class="tab-btn" data-tab="analytics">Usage &amp; Drafts</button>
+    </div>
+    <div class="controls">
+      <label class="ctrl">
+        User:
+        <select id="userSelect">
+          <option value="alice">alice (Payments)</option>
+          <option value="bob">bob (Platform)</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        Prompt:
+        <select id="promptVersionSelect">
+          <option value="v1.1.0">v1.1.0 (Hardened)</option>
+          <option value="v1.0.0">v1.0.0 (Baseline)</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <button id="newConvBtn" class="primary">+ New Conversation</button>
+      <div class="sidebar-section">
+        <h3>Conversations (PostgreSQL)</h3>
+        <div id="convList" class="conv-list"></div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Tracked Issues (Read-Only Tools)</h3>
+        <div id="issueList" class="issue-list"></div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div id="errorBanner" class="error-banner" role="alert"></div>
+
+      <!-- TAB 1: Streaming Chat & Tools -->
+      <div id="tab-chat" class="panel-view active">
+        <div id="messages" class="messages"></div>
+        <div class="composer">
+          <textarea
+            id="chatInput"
+            placeholder="Ask EngOps Assistant to search issues, inspect ENG-101, or stage a draft status update..."
+          ></textarea>
+          <button id="sendBtn" class="primary">Send</button>
+          <button id="cancelBtn" class="danger" disabled>Stop</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Structured Output Issue Triage -->
+      <div id="tab-triage" class="panel-view">
+        <div class="triage-grid">
+          <div class="card">
+            <h2>Raw Issue / Incident Notes</h2>
+            <p style="margin:0; font-size:12.5px; color:var(--muted);">
+              Paste raw incident notes, Slack threads, or bug reports. Validated at runtime via Zod (<code>IssueTriageSchema</code>).
+            </p>
+            <textarea
+              id="triageInput"
+              style="flex:1; min-height:220px;"
+              placeholder="Paste raw issue text (min 10 chars)..."
+            >Stripe invoice.paid webhooks are timing out at 8s during peak traffic because PDF generation runs synchronously in billing-service. Retries sent duplicate emails to ~400 customers since 10:15 UTC. Need to decouple PDF generation to a queue and add a unique constraint on webhook_event_id before Friday 2026-12-26.</textarea>
+            <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+              <button id="triageSampleBadBtn" class="danger" type="button">Load Invalid Input (Failure Demo)</button>
+              <button id="runTriageBtn" class="primary" type="button">Run Structured Triage</button>
+            </div>
+          </div>
+
+          <div class="card" id="triageResultCard">
+            <h2>Validated Structured Output</h2>
+            <div id="triageOutput" style="font-size:13px; color:var(--muted);">
+              Run the workflow to view Zod-validated severity, action items, ambiguities, and stakeholder draft update.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Usage Analytics, Prompt Versions & Draft Updates -->
+      <div id="tab-analytics" class="panel-view">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0; font-size:16px;">Usage Tracking, Feedback by Prompt Version &amp; Approved Drafts</h2>
+          <button id="refreshAnalyticsBtn">Refresh</button>
+        </div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="triage-grid">
+          <div class="card">
+            <h2>Metrics by Prompt Version</h2>
+            <div id="versionStats"></div>
+          </div>
+          <div class="card">
+            <h2>Approved Draft Updates (Human-Confirmed Writes)</h2>
+            <div id="draftList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      userId: 'alice',
+      promptVersion: 'v1.1.0',
+      conversations: [],
+      activeConversationId: null,
+      messages: [],
+      pendingActions: [],
+      feedbackByMsg: {},
+      abortController: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const el = $('errorBanner');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+    function clearError() {
+      const el = $('errorBanner');
+      el.textContent = '';
+      el.classList.remove('visible');
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Id': state.userId,
+          ...(options.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = data.error || {};
+        const detailStr = Array.isArray(err.details)
+          ? ' — ' + err.details.map((d) => `${d.path}: ${d.message}`).join('; ')
+          : '';
+        throw new Error(`[${err.code || res.status}] ${err.message || res.statusText}${detailStr}`);
+      }
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function loadIssues() {
+      const { issues } = await api('/api/issues');
+      $('issueList').innerHTML = issues.map((i) => `
+        <div class="issue-item" data-key="${escapeHtml(i.issueKey)}">
+          <div><strong>${escapeHtml(i.issueKey)}</strong> <span class="badge ${i.severity.toLowerCase()}">${escapeHtml(i.severity)}</span></div>
+          <div>${escapeHtml(i.title)}</div>
+          <div class="meta">${escapeHtml(i.service)} · ${escapeHtml(i.status)}</div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.issue-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          const key = el.getAttribute('data-key');
+          $('chatInput').value = `Inspect ${key} and stage a concise draft status update for stakeholders.`;
+          $('chatInput').focus();
+        });
+      });
+    }
+
+    async function loadConversations() {
+      const { conversations } = await api('/api/conversations');
+      state.conversations = conversations;
+      if (!state.activeConversationId || !conversations.some((c) => c.id === state.activeConversationId)) {
+        state.activeConversationId = conversations[0]?.id || null;
+      }
+      renderConversationList();
+      if (state.activeConversationId) {
+        await loadConversationDetail(state.activeConversationId);
+      } else {
+        state.messages = [];
+        state.pendingActions = [];
+        state.feedbackByMsg = {};
+        renderMessages();
+      }
+    }
+
+    function renderConversationList() {
+      if (state.conversations.length === 0) {
+        $('convList').innerHTML = '<div style="font-size:12px; color:var(--muted);">No conversations yet. Click "+ New Conversation".</div>';
+        return;
+      }
+      $('convList').innerHTML = state.conversations.map((c) => `
+        <div class="conv-item ${c.id === state.activeConversationId ? 'active' : ''}" data-id="${c.id}">
+          <div><strong>${escapeHtml(c.title)}</strong></div>
+          <div class="meta">${escapeHtml(c.promptVersion)} · ${new Date(c.updatedAt).toLocaleTimeString()}</div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.conv-item').forEach((el) => {
+        el.addEventListener('click', async () => {
+          state.activeConversationId = el.getAttribute('data-id');
+          renderConversationList();
+          await loadConversationDetail(state.activeConversationId);
+        });
+      });
+    }
+
+    async function loadConversationDetail(id) {
+      clearError();
+      const data = await api(`/api/conversations/${id}`);
+      state.messages = data.messages;
+      state.pendingActions = data.pendingActions;
+      state.feedbackByMsg = {};
+      for (const fb of data.feedback || []) {
+        state.feedbackByMsg[fb.messageId] = fb.rating;
+      }
+      renderMessages();
+    }
+
+    function renderConfirmationCard(action) {
+      const statusLabel =
+        action.status === 'pending_confirmation'
+          ? 'Human Confirmation Required Before Write'
+          : action.status === 'approved'
+            ? 'Approved & Saved to draft_updates'
+            : 'Rejected — No Write Executed';
+      const buttons = action.status === 'pending_confirmation'
+        ? `<div style="display:flex; gap:8px;">
+             <button class="success" onclick="confirmAction('${action.id}', 'approve')">Approve &amp; Save Draft</button>
+             <button class="danger" onclick="confirmAction('${action.id}', 'reject')">Reject Action</button>
+           </div>`
+        : `<div style="font-size:11.5px; color:var(--muted);">Decision: ${escapeHtml(action.decisionReason || action.status)}</div>`;
+
+      return `
+        <div class="confirm-card ${action.status}">
+          <h4>${statusLabel} · ${escapeHtml(action.toolName)} (${escapeHtml(action.payload.issueKey)})</h4>
+          <pre>${escapeHtml(JSON.stringify(action.payload, null, 2))}</pre>
+          ${buttons}
+        </div>
+      `;
+    }
+
+    function renderMessages() {
+      const container = $('messages');
+      if (state.messages.length === 0) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px;">
+          Start a conversation or click an issue on the left to inspect it with safe read-only tools and stage a human-confirmed draft update.
+        </div>`;
+        return;
+      }
+
+      const actionsByMsg = new Map();
+      const orphanActions = [];
+      for (const act of state.pendingActions) {
+        if (act.messageId) {
+          const list = actionsByMsg.get(act.messageId) || [];
+          list.push(act);
+          actionsByMsg.set(act.messageId, list);
+        } else {
+          orphanActions.push(act);
+        }
+      }
+
+      container.innerHTML = state.messages.map((m) => {
+        const metaParts = [m.role.toUpperCase()];
+        if (m.model) metaParts.push(m.model);
+        if (m.promptVersion) metaParts.push(`prompt ${m.promptVersion}`);
+        if (m.latencyMs != null) metaParts.push(`${m.latencyMs}ms`);
+        if (m.promptTokens != null || m.completionTokens != null) {
+          metaParts.push(`${m.promptTokens ?? '?'}/${m.completionTokens ?? '?'} tok`);
+        }
+        if (m.status && m.status !== 'completed') metaParts.push(`[${m.status}]`);
+
+        const toolsHtml = Array.isArray(m.toolCalls) && m.toolCalls.length > 0
+          ? `<div class="tool-badges">${m.toolCalls.map((t) => {
+              const cls = t.outcome === 'executed' ? 'executed' : t.outcome === 'staged_for_confirmation' ? 'staged' : 'denied';
+              return `<span class="badge ${cls}">tool:${escapeHtml(t.toolName)} (${escapeHtml(t.mode)}) — ${escapeHtml(t.summary)}</span>`;
+            }).join('')}</div>`
+          : '';
+
+        const actionsHtml = (actionsByMsg.get(m.id) || []).map(renderConfirmationCard).join('');
+
+        const fbRating = state.feedbackByMsg[m.id];
+        const feedbackHtml = m.role === 'assistant' && m.id && !m.id.startsWith('temp-')
+          ? `<div class="feedback-bar">
+               <span>Was this helpful?</span>
+               <button class="${fbRating === 'helpful' ? 'selected' : ''}" onclick="sendFeedback('${m.id}', 'helpful')">Helpful</button>
+               <button class="${fbRating === 'not_helpful' ? 'selected' : ''}" onclick="sendFeedback('${m.id}', 'not_helpful')">Not Helpful</button>
+             </div>`
+          : '';
+
+        return `
+          <div class="msg ${m.role}">
+            <div class="msg-header">
+              <span>${escapeHtml(metaParts.join(' · '))}</span>
+              <span>${m.createdAt ? new Date(m.createdAt).toLocaleTimeString() : 'streaming...'}</span>
+            </div>
+            <div class="msg-body">${escapeHtml(m.content)}</div>
+            ${toolsHtml}
+            ${actionsHtml}
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('') + orphanActions.map(renderConfirmationCard).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.confirmAction = async function(actionId, decision) {
+      clearError();
+      try {
+        await api(`/api/actions/${actionId}/confirm`, {
+          method: 'POST',
+          body: JSON.stringify({ decision }),
+        });
+        if (state.activeConversationId) {
+          await loadConversationDetail(state.activeConversationId);
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+    };
+
+    window.sendFeedback = async function(messageId, rating) {
+      clearError();
+      try {
+        await api(`/api/messages/${messageId}/feedback`, {
+          method: 'POST',
+          body: JSON.stringify({ rating }),
+        });
+        state.feedbackByMsg[messageId] = rating;
+        renderMessages();
+      } catch (err) {
+        showError(err.message);
+      }
+    };
+
+    async function sendChatMessage() {
+      clearError();
+      const content = $('chatInput').value.trim();
+      if (!content) {
+        showError('[VALIDATION_ERROR] Message content cannot be empty');
+        return;
+      }
+
+      if (!state.activeConversationId) {
+        const created = await api('/api/conversations', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: content.slice(0, 60),
+            promptVersion: state.promptVersion,
+          }),
+        });
+        state.activeConversationId = created.conversation.id;
+      }
+
+      $('chatInput').value = '';
+      $('sendBtn').disabled = true;
+      $('cancelBtn').disabled = false;
+
+      const tempUser = { id: 'temp-u', role: 'user', content, createdAt: new Date().toISOString() };
+      const tempAssistant = { id: 'temp-a', role: 'assistant', content: '', toolCalls: [] };
+      state.messages.push(tempUser, tempAssistant);
+      renderMessages();
+
+      const controller = new AbortController();
+      state.abortController = controller;
+
+      try {
+        const res = await fetch(`/api/conversations/${state.activeConversationId}/messages/stream`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-User-Id': state.userId,
+            Accept: 'text/event-stream',
+          },
+          body: JSON.stringify({ content, promptVersion: state.promptVersion }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(`[${data.error?.code || res.status}] ${data.error?.message || res.statusText}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let currentEvent = 'message';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const rawLine of lines) {
+            const line = rawLine.trimEnd();
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              const payload = JSON.parse(line.slice(5).trim() || '{}');
+              if (currentEvent === 'token') {
+                tempAssistant.content += payload.delta || '';
+                renderMessages();
+              } else if (currentEvent === 'tool_result') {
+                tempAssistant.toolCalls.push(payload);
+                renderMessages();
+              } else if (currentEvent === 'confirmation_required' && payload.action) {
+                state.pendingActions.push(payload.action);
+                renderMessages();
+              } else if (currentEvent === 'error') {
+                showError(`[${payload.code}] ${payload.message}`);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showError(err.message);
+        }
+      } finally {
+        state.abortController = null;
+        $('sendBtn').disabled = false;
+        $('cancelBtn').disabled = true;
+        await loadConversations();
+      }
+    }
+
+    async function runTriage() {
+      clearError();
+      const issueText = $('triageInput').value;
+      $('runTriageBtn').disabled = true;
+      $('triageOutput').innerHTML = '<div style="color:var(--accent);">Running Zod-validated structured triage...</div>';
+
+      try {
+        const res = await api('/api/workflows/triage-issue', {
+          method: 'POST',
+          body: JSON.stringify({
+            issueText,
+            promptVersion: state.promptVersion,
+          }),
+        });
+        const t = res.triage;
+        const m = res.metadata;
+        $('triageOutput').innerHTML = `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="badge ${t.severity.toLowerCase()}">${escapeHtml(t.severity)}</span>
+            <span class="badge">${escapeHtml(t.category)}</span>
+            <span class="badge">confidence: ${escapeHtml(t.confidence)}</span>
+            <span class="badge">${escapeHtml(m.model)} · ${escapeHtml(m.promptVersion)} · ${m.latencyMs}ms</span>
+          </div>
+          <p style="margin:0 0 12px 0; color:var(--text);"><strong>Summary:</strong> ${escapeHtml(t.summary)}</p>
+          <h3 style="margin:8px 0 6px 0; font-size:13px;">Action Items (${t.actionItems.length})</h3>
+          <table>
+            <thead><tr><th>Action</th><th>Owner Role</th><th>Priority</th><th>Due</th></tr></thead>
+            <tbody>
+              ${t.actionItems.map((a) => `
+                <tr>
+                  <td><strong>${escapeHtml(a.title)}</strong><div style="color:var(--muted); font-size:11.5px;">${escapeHtml(a.rationale)}</div></td>
+                  <td>${escapeHtml(a.ownerRole)}</td>
+                  <td>${escapeHtml(a.priority)}</td>
+                  <td>${escapeHtml(a.dueDate || 'TBD')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <h3 style="margin:12px 0 6px 0; font-size:13px;">Stakeholder Draft Update</h3>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12.5px;">
+            <div><strong>${escapeHtml(t.draftStatusUpdate.headline)}</strong></div>
+            <div style="margin-top:6px;"><strong>Impact:</strong> ${escapeHtml(t.draftStatusUpdate.impact)}</div>
+            <div style="margin-top:4px;"><strong>Status:</strong> ${escapeHtml(t.draftStatusUpdate.currentStatus)}</div>
+            <div style="margin-top:4px;"><strong>ETA:</strong> ${escapeHtml(t.draftStatusUpdate.eta)}</div>
+            <ul style="margin:6px 0 0 18px; padding:0;">
+              ${t.draftStatusUpdate.nextSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+            </ul>
+          </div>
+          ${t.ambiguities.length > 0 ? `<div style="margin-top:10px; color:var(--amber); font-size:12px;"><strong>Ambiguities flagged:</strong> ${t.ambiguities.map(escapeHtml).join(' | ')}</div>` : ''}
+        `;
+      } catch (err) {
+        showError(err.message);
+        $('triageOutput').innerHTML = `<div style="color:var(--red);"><strong>Workflow Rejected:</strong> ${escapeHtml(err.message)}</div>`;
+      } finally {
+        $('runTriageBtn').disabled = false;
+      }
+    }
+
+    async function loadAnalytics() {
+      clearError();
+      const [stats, draftsData] = await Promise.all([
+        api('/api/analytics/usage'),
+        api('/api/drafts'),
+      ]);
+      const t = stats.totals;
+      $('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="label">Total LLM Requests</div><div class="val">${t.requests}</div></div>
+        <div class="kpi"><div class="label">Total Tokens (In + Out)</div><div class="val">${t.totalTokens}</div></div>
+        <div class="kpi"><div class="label">Avg Latency</div><div class="val">${t.avgLatencyMs} ms</div></div>
+        <div class="kpi"><div class="label">Approved Drafts / Pending</div><div class="val">${t.approvedDraftsCount} / ${t.pendingActionsCount}</div></div>
+      `;
+
+      $('versionStats').innerHTML = stats.byPromptVersion.length === 0
+        ? '<div style="color:var(--muted); font-size:13px;">No usage logged yet.</div>'
+        : `<table>
+            <thead><tr><th>Version</th><th>Reqs</th><th>Tokens (In/Out)</th><th>Avg ms</th><th>Helpful</th></tr></thead>
+            <tbody>
+              ${stats.byPromptVersion.map((v) => `
+                <tr>
+                  <td><strong>${escapeHtml(v.promptVersion)}</strong></td>
+                  <td>${v.requests} (${v.failedRequests} err)</td>
+                  <td>${v.promptTokens} / ${v.completionTokens}</td>
+                  <td>${v.avgLatencyMs}</td>
+                  <td>${v.helpfulCount} up / ${v.notHelpfulCount} down ${v.helpfulRate !== null ? `(${Math.round(v.helpfulRate * 100)}%)` : ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+
+      const drafts = draftsData.drafts || [];
+      $('draftList').innerHTML = drafts.length === 0
+        ? '<div style="color:var(--muted); font-size:13px;">No approved drafts yet. Stage a draft in Chat and click Approve.</div>'
+        : drafts.map((d) => `
+            <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:var(--bg);">
+              <div><strong>${escapeHtml(d.issueKey)}</strong> <span class="badge ${d.severity.toLowerCase()}">${escapeHtml(d.severity)}</span> — ${escapeHtml(d.headline)}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:6px; white-space:pre-wrap;">${escapeHtml(d.body)}</div>
+            </div>
+          `).join('');
+    }
+
+    // Event wiring
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel-view').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+        $(`tab-${tab}`).classList.add('active');
+        if (tab === 'analytics') void loadAnalytics();
+      });
+    });
+
+    $('userSelect').addEventListener('change', async (e) => {
+      state.userId = e.target.value;
+      state.activeConversationId = null;
+      await loadConversations();
+      if ($('tab-analytics').classList.contains('active')) {
+        await loadAnalytics();
+      }
+    });
+
+    $('promptVersionSelect').addEventListener('change', (e) => {
+      state.promptVersion = e.target.value;
+    });
+
+    $('newConvBtn').addEventListener('click', async () => {
+      clearError();
+      const created = await api('/api/conversations', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `Session ${new Date().toLocaleTimeString()}`,
+          promptVersion: state.promptVersion,
+        }),
+      });
+      state.activeConversationId = created.conversation.id;
+      await loadConversations();
+    });
+
+    $('sendBtn').addEventListener('click', () => void sendChatMessage());
+    $('cancelBtn').addEventListener('click', () => state.abortController?.abort());
+    $('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        void sendChatMessage();
+      }
+    });
+    $('runTriageBtn').addEventListener('click', () => void runTriage());
+    $('triageSampleBadBtn').addEventListener('click', () => {
+      $('triageInput').value = 'too short';
+      void runTriage();
+    });
+    $('refreshAnalyticsBtn').addEventListener('click', () => void loadAnalytics());
+
+    // Boot
+    (async () => {
+      try {
+        await Promise.all([loadIssues(), loadConversations()]);
+      } catch (err) {
+        showError(err.message);
+      }
+    })();
+  </script>
+</body>
+</html>
