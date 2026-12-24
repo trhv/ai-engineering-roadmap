@@ -13,8 +13,8 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 1: Foundations** | [Week 01: LLM Boundary & APIs](#week-01-llm-apis-and-the-application-boundary) | Architecture, Reliability, Tokenomics, Evals, Sampling, Context, Streaming | **Completed** ✅ |
 | | [Week 02: Structured Outputs & Tool Calling](#week-02-structured-outputs-validation-and-tool-calling) | Schema Validation, Function Execution, Zero-Trust Boundaries | **Completed** ✅ |
-| | *Week 03: Embeddings & Vector Search* | Chunking, Similarity, Indexing, Vector DBs | *Upcoming* ⏳ |
-| | *Week 04: Production RAG Pipeline* | Hybrid Retrieval, Re-ranking, Context Assembly | *Upcoming* ⏳ |
+| | [Week 03: Streaming, Conversation State & UX](#week-03-streaming-conversation-state-and-ux) | SSE Streaming, PostgreSQL Persistence, BOLA Isolation, Context Policies, Idempotency, Cancellation | **Completed** ✅ |
+| | *Week 04: Portfolio Project 1: AI Assistant* | End-to-End Streaming Assistant with Tools, Persistence & Evals | *Upcoming* ⏳ |
 | **Phase 2: Agents** | *Weeks 05–08: Autonomous Workflows* | Agent State, ReAct loops, Guardrails, Memory | *Upcoming* ⏳ |
 | **Phase 3: Fine-Tuning** | *Weeks 09–12: Specialization* | LoRA, QLoRA, Alignment, SFT Datasets | *Upcoming* ⏳ |
 | **Phase 4: Optimization** | *Weeks 13–16: High-Scale Systems* | Quantization, vLLM, Speculative Decoding, Caching | *Upcoming* ⏳ |
@@ -847,6 +847,303 @@ This real-world occurrence highlights core production AI engineering realities:
 
 ---
 
+## Week 03: Streaming, Conversation State, and UX
+
+- **Target App:** [`apps/week-03-streaming-conversation-state/`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state)
+- **Trello Card:** `[AI Roadmap] Week 03: Streaming, conversation state, and UX` ([Trello Card](https://trello.com/c/PBZ1MeaC/22-ai-roadmap-week-03-streaming-conversation-state-and-ux))
+- **Primary Stack:** Node.js v24, TypeScript 5.8, PostgreSQL 16 (`pg`), Express 4.21, Server-Sent Events (SSE), Vercel AI SDK (`ai` v4 + `@ai-sdk/google`), Zod, Pino
+
+```mermaid
+flowchart TD
+    Client["Web UI / CLI / API Client"] -->|POST /api/conversations/:id/messages\nX-User-Id + Idempotency-Key| Express["Express Gateway + Zod Validation"]
+    Express --> Ownership["Ownership Gate\n(WHERE id = $1 AND user_id = $2)"]
+    Ownership -->|Not Owned -> 404| Client
+    Ownership --> Idem["Idempotency Service\n(PostgreSQL idempotency_keys)"]
+    Idem -->|Completed + Same Hash -> SSE Replay| Client
+    Idem -->|In-Flight -> 409 / Mismatch -> 422| Client
+    Idem -->|Acquired| Context["Context Policy Engine\n(truncate | summarize | retrieve)"]
+    Context <--> PG[("PostgreSQL 16\nconversations, messages,\nconversation_summaries")]
+    Context -->|Budgeted Prompt Window| LLM["Vercel AI SDK streamText\n(Gemini 2.5 Flash)"]
+    Client -.->|Disconnect / Stop| Abort["AbortController\n(res.on('close') + timeout)"]
+    Abort -.-> LLM
+    LLM -->|Token Deltas| SSE["SSE Stream Writer\n(meta, delta, done, cancelled, error)"]
+    SSE --> Client
+    SSE -->|Persist Final/Partial Output\n+ Complete Idempotency| PG
+```
+
+---
+
+### Concept 1: Server-Sent Events (SSE) Token Streaming & TTFT
+
+#### Category
+**Streaming & Real-Time Delivery**
+
+#### Where We Used It
+- SSE Framing Utilities: [`sse.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/utils/sse.ts#L1-L28)
+- Streaming LLM Wrapper: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/llm.service.ts#L42-L81)
+- Stream Turn Orchestrator: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L179-L267)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/utils/sse.ts
+export function initSseResponse(res: Response): void {
+  res.status(200);
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  // Prevent reverse proxies (e.g. nginx) from buffering streamed tokens
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders();
+}
+```
+
+#### In-Depth Explanation
+In Week 01 we documented streaming as a not-yet-implemented concept; in Week 03 we implement it end-to-end across HTTP, Browser UX, and CLI. Because autoregressive LLMs generate output one token at a time, total response latency often takes 3–15 seconds, while **Time to First Token (TTFT)** is typically a few hundred milliseconds.
+
+**Why SSE over WebSockets for LLM chat?**
+1. **Unidirectional fit:** A chat turn sends one HTTP POST payload and receives a stream of server-pushed chunks (`meta`, `delta`, `done`, `cancelled`, `error`). SSE runs over standard HTTP/1.1 or HTTP/2 without stateful upgrade handshakes, making load balancing, auth headers, and API gateways dramatically simpler.
+2. **Proxy & Compression Traps:** Setting `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no`, plus calling `res.flushHeaders()`, prevents reverse proxies (nginx, CDNs) and compression middleware from buffering tokens until the stream finishes.
+3. **Post-Header Error Semantics:** Once `res.flushHeaders()` sends HTTP `200 OK`, the server can no longer switch the HTTP status code to `502` or `504`. Upstream failures mid-stream MUST be communicated as typed in-band SSE events (`event: error`), handled cleanly by [`chat.service.ts#L287-L364`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L287-L364) and [`error-handler.middleware.ts#L12-L19`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/middleware/error-handler.middleware.ts#L12-L19).
+
+#### Common Interview Questions
+- **Q:** *Why can't you use the browser's built-in `EventSource` API directly for authenticated `POST` LLM chat endpoints?*
+  **A:** Native `EventSource` only supports HTTP `GET` requests and does not allow custom headers like `Authorization`, `X-User-Id`, or `Idempotency-Key`. Production web clients (like our [`public/index.html#L510-L570`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/public/index.html#L510-L570)) use `fetch()` with `response.body.getReader()` and `TextDecoder({ stream: true })` to parse `\n\n`-delimited SSE frames over `POST`.
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Without `X-Accel-Buffering: no` and explicit header flushing, production reverse proxies silently buffer the entire stream and dump all tokens at once, destroying perceived responsiveness. Ignoring post-header error framing causes truncated responses that look completed to the client.
+
+---
+
+### Concept 2: Context-Window Budgeting & Pluggable Memory Policies (`truncate` vs `summarize` vs `retrieve`)
+
+#### Category
+**Context Management & Evaluation**
+
+#### Where We Used It
+- Policy Engine: [`context-policy.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/context-policy.service.ts#L88-L458)
+- Live 18-Turn Benchmark Harness: [`run-context-eval.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/eval/run-context-eval.ts#L1-L267)
+- Measured Benchmark Report: [`context-policy-report.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/eval/context-policy-report.md#L1-L68)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/services/context-policy.service.ts
+// Fast path: everything fits comfortably inside the budget -> no truncation, summary, or retrieval needed.
+if (systemTokens + latestTokens + allPriorTokens <= maxContextTokens) {
+  const messages: CoreMessage[] = [
+    ...priorHistory.map((m) => ({ role: m.role, content: m.content })),
+    { role: 'user', content: latestUserMessage.content },
+  ];
+  return { system: systemPrompt, messages, telemetry: { ... } };
+}
+```
+
+#### In-Depth Explanation
+Even though modern LLMs advertise 128k–1M token context windows, sending unbounded conversation history causes quadratic cost growth, elevated TTFT, and "lost-in-the-middle" degradation. Every production chat service needs an explicit, budgeted context policy:
+
+1. **`truncate` (Sliding Window):** Packs contiguous recent turns newest-first within `maxContextTokens`. Zero extra LLM calls, lowest complexity, but early constraints vanish silently once pushed past the window.
+2. **`summarize` (Rolling Persisted Summary):** Keeps `RECENT_MESSAGES_KEEP` turns verbatim and folds newly dropped older turns incrementally into `conversation_summaries` in PostgreSQL (tracked via monotonic `covered_until_message_id` so already-folded turns are never re-summarized).
+3. **`retrieve` (Lexical Relevance Retrieval):** Keeps recent turns verbatim and scores older out-of-window turns against the latest query using TF-IDF weighted term overlap, injecting the highest-scoring turns into `<retrieved_relevant_history>`.
+
+**Measured Live Benchmark Results (`gemini-2.5-flash`, 18 turns / ~1,383 est. tokens, budget = 700 tokens, measured 2026-12-24):**
+
+| Policy | Early-Fact Recall (6 Constraints) | Avg Prompt Tokens | Avg Latency | Avg Dropped Turns | One-Time Summarization Cost |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `truncate` | **0/6 (0%)** | 522 | 3522 ms | 11.0 | 0 ms |
+| `summarize` | **6/6 (100%)** | 584 | 4508 ms | 16.0 | 4705 ms |
+| `retrieve` | **6/6 (100%)** | 537 | 2476 ms | 10.7 | 0 ms |
+
+- **Known gaps:**
+  1. `estimateTokens()` ([`context-policy.service.ts#L22-L25`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/context-policy.service.ts#L22-L25)) uses a `Math.ceil(text.length / 4)` heuristic rather than a model-native tokenizer; non-English scripts or dense JSON can consume more tokens per character.
+  2. `GeminiLlmProvider.summarize()` ([`llm.service.ts#L106-L114`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/llm.service.ts#L106-L114)) caps summary generation at `maxTokens: 350`. In our live benchmark run ([`context-policy-report.md#L30-L41`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/eval/context-policy-report.md#L30-L41)), the 10th bullet (Observability) was clipped right at the 350-token ceiling. Production fix: raise the cap or enforce structured JSON summary compression with token-length assertions.
+  3. `retrieve` uses lexical TF-IDF term matching, which achieved 6/6 on keyword-aligned queries but will miss pure paraphrases or vague references ("what did we agree at the start?"). Phase 2 (Weeks 5–7) upgrades this to dense vector embeddings + hybrid search.
+
+#### Common Interview Questions
+- **Q:** *When would you pick rolling summarization over retrieval for conversation memory?*
+  **A:** Rolling summarization shines for global session constraints, user preferences, and narrative continuity (where the user doesn't repeat specific keywords). Retrieval shines when verbatim precision matters across hundreds of turns (exact code snippets, IDs, or quotes) without paying extra summarization LLM calls. Production assistants often combine both: a compact rolling summary + hybrid retrieval + recent verbatim window.
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Unbounded history triggers sudden context-limit 400 errors mid-session and linear-to-quadratic token bills per user turn. Naive truncation causes silent amnesia on early constraints (`0/6` in our benchmark).
+
+---
+
+### Concept 3: Persisted Multi-Tenant Conversation State & BOLA Ownership Isolation
+
+#### Category
+**State Architecture & Security**
+
+#### Where We Used It
+- PostgreSQL Schema: [`001_init.sql`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/sql/001_init.sql#L1-L57)
+- Ownership-Scoped Repository: [`conversation.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/db/repositories/conversation.repository.ts#L66-L120)
+- User Identity Middleware: [`auth.middleware.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/middleware/auth.middleware.ts#L13-L32)
+- Isolation & Restart Tests: [`ownership-and-persistence.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/tests/ownership-and-persistence.test.ts#L31-L138)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/db/repositories/conversation.repository.ts
+async findByIdForUser(
+  conversationId: string,
+  userId: string,
+): Promise<ConversationRecord | null> {
+  const result = await this.pool.query(
+    `SELECT *
+     FROM conversations
+     WHERE id = $1 AND user_id = $2`,
+    [conversationId, userId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return mapConversationRow(result.rows[0]);
+}
+```
+
+#### In-Depth Explanation
+**Stateless vs. Persisted Conversation APIs:**
+- **Stateless APIs** (client sends the full `messages[]` array on every request) avoid server storage but let clients tamper with system prompts or prior assistant turns, burn upload bandwidth, and fail cross-device sync.
+- **Persisted Server-Owned State** stores conversations, monotonic `BIGSERIAL` ordered messages, and rolling summaries in PostgreSQL. History survives process restarts, horizontal pod scaling, and browser refreshes (verified by our restart test spinning up two sequential Express server instances against PostgreSQL).
+
+**BOLA (Broken Object Level Authorization) Defense:**
+Every conversation read, stream, and delete scopes the SQL predicate by `(id, user_id)` and executes **before** touching the idempotency table or LLM layer ([`chat.service.ts#L65-L69`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L65-L69)). Unauthorized access returns `404 Not Found` rather than `403 Forbidden` to prevent UUID existence enumeration (OWASP API1:2023).
+
+- **Known gap:** `requireUserMiddleware` ([`auth.middleware.ts#L13-L32`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/middleware/auth.middleware.ts#L13-L32)) trusts the caller-supplied `X-User-Id` header after Zod format validation. This is appropriate for local multi-user testing, **not** production: a real deployment must extract `userId` exclusively from a cryptographically verified JWT/OIDC session token (never a raw user-editable header).
+
+#### Common Interview Questions
+- **Q:** *Why store messages with a `BIGSERIAL` primary key instead of ordering purely by `created_at TIMESTAMPTZ`?*
+  **A:** Two messages inserted inside the same millisecond (e.g., fast automated turns or user+assistant writes) can share identical timestamps or suffer clock skew across DB nodes. A monotonic sequence (`BIGSERIAL`) guarantees deterministic chronological ordering (`ORDER BY id ASC`) and gives rolling summarization an exact watermark (`covered_until_message_id`).
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Storing conversations in Node.js memory loses all user history on every deploy or container restart. Checking ownership only on `GET` while forgetting `POST /messages` lets attackers inject prompts into or exfiltrate another user's private conversation context.
+
+---
+
+### Concept 4: Atomic Idempotency Keys, Concurrency Locks & Safe Retry Semantics
+
+#### Category
+**Reliability & Distributed Systems**
+
+#### Where We Used It
+- Atomic Lock Repository: [`idempotency.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/db/repositories/idempotency.repository.ts#L31-L160)
+- Idempotency State Machine: [`idempotency.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/idempotency.service.ts#L25-L147)
+- Retry-Safe User Message Reuse: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L144-L160)
+- Integration Tests: [`idempotency.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/tests/idempotency.test.ts#L33-L232)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/db/repositories/idempotency.repository.ts
+async tryInsertInProgress(params: {
+  userId: string;
+  idempotencyKey: string;
+  endpoint: string;
+  requestHash: string;
+}): Promise<boolean> {
+  const result = await this.pool.query(
+    `INSERT INTO idempotency_keys (
+       user_id, idempotency_key, endpoint, request_hash, status
+     )
+     VALUES ($1, $2, $3, $4, 'in_progress')
+     ON CONFLICT (user_id, idempotency_key, endpoint) DO NOTHING
+     RETURNING idempotency_key`,
+    [params.userId, params.idempotencyKey, params.endpoint, params.requestHash],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+```
+
+#### In-Depth Explanation
+Mobile clients, flaky Wi-Fi, browser double-clicks, and HTTP retry policies routinely submit the same `POST` request twice. For an LLM endpoint, duplicate execution doubles token spend and corrupts conversation history with repeated user/assistant turns.
+
+Our PostgreSQL-backed idempotency state machine scopes keys by `(user_id, idempotency_key, endpoint)` and hashes canonicalized JSON payloads with SHA-256:
+1. **New key:** Atomically inserts `status = 'in_progress'` via `ON CONFLICT DO NOTHING` (immune to check-then-act race conditions).
+2. **Completed + matching hash:** Replays the persisted response immediately — even for streaming turns, replaying the saved assistant message over SSE with `replayed: true`, **0 LLM calls**, and **0 duplicate DB rows**.
+3. **In-progress duplicate:** Rejects concurrent duplicate with `409 Conflict` (`IDEMPOTENCY_CONFLICT_IN_PROGRESS`).
+4. **Mismatched payload hash:** Rejects accidental key reuse with `422 Unprocessable Entity` (`IDEMPOTENCY_PAYLOAD_MISMATCH`).
+5. **Previous `failed` status (upstream error / timeout / cancel):** Atomically reclaims the lock (`WHERE status = 'failed'`) and reuses the already-persisted user message (`findUserMessageByIdempotencyKey`), allowing safe retries without duplicating the user's prompt.
+
+- **Known gaps:**
+  1. `Idempotency-Key` is currently optional (`parseOptionalIdempotencyKey` in [`server.ts#L36-L48`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/server.ts#L36-L48)); high-stakes production mutation APIs often make it mandatory.
+  2. If a server process crashes (`SIGKILL`) mid-stream while a row is `in_progress`, that key remains stuck in `409` until the 24-hour TTL expires. Production fix: add a short `lock_expires_at` lease (e.g., `REQUEST_TIMEOUT_MS + 30s`) so orphaned locks recover automatically.
+  3. The CLI ([`cli.ts#L194`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/cli.ts#L194)) generates a fresh UUID per turn and does not expose a `--retry-key` option (whereas the Web UI has an explicit **Retry Last** button).
+
+#### Common Interview Questions
+- **Q:** *Why is a naive `SELECT` followed by `INSERT` broken for idempotency keys?*
+  **A:** Under concurrent requests (e.g., user double-click arriving 2ms apart), both requests execute `SELECT`, both see no existing row, and both proceed to call the LLM and write duplicate messages. You must enforce uniqueness atomically at the storage layer (`PRIMARY KEY` + `INSERT ... ON CONFLICT DO NOTHING`).
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Retries after transient network drops double-bill LLM tokens and leave awkward duplicated turns in the conversation transcript that confuse the model on subsequent turns.
+
+---
+
+### Concept 5: Cooperative Cancellation (`AbortSignal`), Client Disconnects & Partial Output Persistence
+
+#### Category
+**UX Patterns & Resource Control**
+
+#### Where We Used It
+- Disconnect & Timeout Wiring: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L114-L143)
+- Partial Persistence on Abort: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L367-L436)
+- Browser Stop Button: [`public/index.html`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/public/index.html#L497-L605)
+- CLI `SIGINT` Stream Cancel: [`cli.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/cli.ts#L168-L179)
+- Cancellation Tests: [`streaming-and-cancellation.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/tests/streaming-and-cancellation.test.ts#L62-L179)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/services/chat.service.ts
+// Express/Node nuance: `res.on('close')` before `res.writableEnded` specifically signals
+// an early client disconnect (unlike `req.on('close')` which fires once the JSON body is read).
+const onClientClose = () => {
+  if (!res.writableEnded && !abortController.signal.aborted) {
+    abortReason = 'client_disconnected';
+    abortController.abort('client_disconnected');
+  }
+};
+res.on('close', onClientClose);
+```
+
+#### In-Depth Explanation
+When a user realizes their prompt was wrong and clicks **Stop** (or closes the browser tab), simply hiding the UI spinner is not enough: unless the backend detects the closed socket and aborts the upstream provider HTTP request via `AbortSignal`, the LLM keeps generating hundreds of unwanted output tokens — burning money and rate-limit quota for nobody.
+
+**Key Implementation Mechanics:**
+1. **Node.js `res.on('close')` vs `req.on('close')`:** Since Node 16+, `req.on('close')` fires as soon as the incoming request JSON body finishes being consumed — *before* streaming even begins! Listening to `res.on('close')` guarded by `!res.writableEnded` accurately detects premature client disconnects.
+2. **Dual-Cause AbortController:** A single `AbortController` unifies client disconnect and server timeout (`REQUEST_TIMEOUT_MS`), tagging `abortReason` (`'client_disconnected'` vs `'timeout'`) so the handler knows whether to persist `status = 'cancelled'` or `status = 'error'` (`LLM_TIMEOUT`).
+3. **Partial Output Persistence:** If the user saw 200 characters stream before clicking Stop, silently discarding those characters causes jarring UI flicker on reload (the partial reply disappears, leaving an unanswered user message). Persisting non-empty partial output with `status = 'cancelled'` keeps the database, UI, and subsequent conversation context truthful and auditable.
+
+#### Common Interview Questions
+- **Q:** *When a user cancels a stream halfway through, should you discard the partial response or persist it?*
+  **A:** Persist non-empty partial output with an explicit status (`cancelled`). It preserves what the user actually read on screen, prevents orphaned user messages on reload, and gives downstream analytics visibility into user-initiated aborts (a high cancel rate often signals slow or off-topic prompts).
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Zombie LLM streams drain API quotas and saturate provider concurrency limits whenever users hit Stop or reload the page. Listening on `req.on('close')` instead of `res.on('close')` causes every streaming request to abort immediately on startup.
+
+---
+
+### Concept 6: SDK Retry Behavior (`maxRetries`), Streaming Usage Promises & Observability
+
+#### Category
+**Observability & SDK Internals**
+
+#### Where We Used It
+- Provider Stream & Safe Usage Extraction: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/llm.service.ts#L42-L81)
+- Turn Telemetry Logging: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L254-L280)
+- Log Secret Redaction: [`logger.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/logger.service.ts#L4-L16)
+
+```typescript
+// apps/week-03-streaming-conversation-state/src/services/llm.service.ts
+const result = streamText({
+  model: this.google(modelName),
+  system: input.system,
+  messages: input.messages,
+  maxTokens: input.maxTokens ?? env.MAX_OUTPUT_TOKENS,
+  abortSignal: input.abortSignal,
+  maxRetries: 2,
+});
+```
+
+#### In-Depth Explanation
+Verified directly against installed `ai@4.1.54` (`node_modules/ai/dist/index.d.ts`), both `streamText` and `generateText` default to `maxRetries: 2` (up to 3 total attempts for transient network/429/5xx errors before any token is emitted).
+- **Important streaming caveat:** Automatic SDK retries only protect *before* the first chunk arrives. Once tokens have started streaming to the client, a mid-stream network failure cannot be transparently retried by the SDK without garbling partial output — which is why application-level `Idempotency-Key` recovery (`failed` → reclaim) is essential.
+- **Safe `result.usage` resolution:** In Vercel AI SDK v4, `result.usage` is a `Promise` that resolves only after the stream finishes; if the stream is aborted early, awaiting `result.usage` can reject. Wrapping `getUsage()` in `try/catch` and only awaiting it on non-aborted completion avoids unhandled promise rejections.
+- **Structured Observability:** Every completed turn logs `requestId`, `conversationId`, `userId`, `model`, `policy`, `ttftMs`, `latencyMs`, `promptTokens`, `completionTokens`, and `droppedMessages`, while redacting `authorization`, `x-api-key`, `GOOGLE_GENERATIVE_AI_API_KEY`, and `DATABASE_URL` in Pino.
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Leaving `result.usage` unhandled during client aborts triggers `UnhandledPromiseRejection` crashes in Node.js. Unbounded SDK retries stacked on top of client retries create retry storms during provider outages.
+
+---
+
 ## 📊 Summary of Concepts by Week
 
 ```mermaid
@@ -904,8 +1201,24 @@ mindmap
       Tokenomics & Ops
         429 Quota Exhaustion
         Graceful Degradation
-    Week 03: Vector Search (Upcoming)
-      Embedding Models
-      Distance Metrics
-      Chunking Strategies
+    Week 03: Streaming & State
+      Streaming & UX
+        SSE Framing & TTFT
+        Post-Header Error Events
+      Context Management
+        Token Budgeting
+        Truncate vs Summarize vs Retrieve
+      State & Security
+        PostgreSQL Persistence
+        BOLA Ownership Isolation
+      Reliability
+        Atomic Idempotency Locks
+        Safe Retry Recovery
+      Resource Control
+        AbortSignal Propagation
+        Partial Output Persistence
+      SDK Internals
+        maxRetries & Usage Promises
+    Week 04: Portfolio Project 1 (Upcoming)
+      End-to-End AI Assistant
 ```
