@@ -1144,6 +1144,242 @@ Verified directly against installed `ai@4.1.54` (`node_modules/ai/dist/index.d.t
 
 ---
 
+## Week 04: Portfolio Project 1 — EngOps AI Assistant (`project-1`)
+
+- **Target App:** [`apps/week-04-portfolio-project-1-ai-assistant/`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant)
+- **Trello Card:** `[AI Roadmap] Week 04: Portfolio Project 1: AI Assistant` ([Trello Card](https://trello.com/c/sGDthtKO/23-ai-roadmap-week-04-portfolio-project-1-ai-assistant))
+- **Primary Stack:** Node.js v24, TypeScript 5.8, PostgreSQL 16 (`pg`), Express 4.21, Vercel AI SDK v5 (`ai@5.0.303` + `@ai-sdk/google@2.0.116`), Gemini 2.5 Flash, Zod, Pino, Commander
+
+```mermaid
+flowchart LR
+    UI["Web UI (public/index.html)<br/>& CLI (src/cli.ts)"] -->|HTTP + X-User-Id| API["Express API Boundary<br/>(Zod Validation + Pino + Auth)"]
+    API --> CHAT["ChatAssistantService<br/>(SSE Streaming + Context Budget)"]
+    API --> TRIAGE["TriageWorkflowService<br/>(generateObject + Zod Boundary)"]
+    API --> CONFIRM["HITL Confirm Endpoint<br/>POST /api/actions/:id/confirm"]
+    CHAT --> REG["Prompt Registry<br/>(v1.0.0 / v1.1.0 + SHA-256)"]
+    TRIAGE --> REG
+    CHAT --> LLM["GeminiLlmProvider<br/>(AI SDK v5 + gemini-2.5-flash)"]
+    TRIAGE --> LLM
+    LLM -->|Proposes Tool Call| TOOLS["ToolExecutorService<br/>(Allowlist + Zod + Policy Checks)"]
+    TOOLS -->|Read-Only SQL| PG[("PostgreSQL 16")]
+    TOOLS -->|Staged Write Only| PENDING["pending_actions<br/>(pending_confirmation)"]
+    CONFIRM -->|Owner Approves in Tx| DRAFTS["draft_updates"]
+    PENDING -.->|FOR UPDATE| CONFIRM
+    CHAT --> PG
+    TRIAGE --> PG
+```
+
+---
+
+### Concept 1: Human-in-the-Loop (HITL) Confirmation Gate & Atomic Staged Writes
+
+#### Category
+**Safety & Agent Architecture**
+
+#### Where We Used It
+- Staged Write Tool Execution: [`tool-executor.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/tool-executor.service.ts#L168-L224)
+- Transactional Approval / Rejection State Machine: [`action.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/action.repository.ts#L153-L250)
+- Confirmation HTTP Endpoint: [`server.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L316-L337)
+- HITL Integration Tests: [`tools-and-confirmation.test.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/tests/tools-and-confirmation.test.ts#L118-L202)
+
+```typescript
+// apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/action.repository.ts
+const existingRes = await client.query<PendingActionRow>(
+  `SELECT id, conversation_id, message_id, user_id, tool_name, payload_json,
+          status, decision_reason, result_json, created_at, resolved_at
+   FROM pending_actions
+   WHERE id = $1 AND user_id = $2
+   FOR UPDATE`,
+  [input.actionId, input.userId],
+);
+
+if (!existingRes.rows[0]) {
+  throw new NotFoundError(`Pending action "${input.actionId}" was not found`);
+}
+if (existingRes.rows[0].status !== 'pending_confirmation') {
+  throw new ConflictError(
+    `Pending action "${input.actionId}" is already ${existingRes.rows[0].status} and cannot be modified again`,
+    { currentStatus: existingRes.rows[0].status },
+  );
+}
+```
+
+#### In-Depth Explanation
+Separating **read-only tools** (`searchIssues`, `getIssueDetails`) from **state-mutating write tools** (`createDraftUpdate`) is one of the highest-leverage safety controls in production AI assistants. Even when a model is prompted carefully, indirect prompt injection or hallucinated issue keys can cause it to propose an inaccurate or unwanted stakeholder update.
+
+Our HITL pattern enforces three guarantees in application code (never delegated to the prompt):
+1. **Zero Direct Model Writes:** When the model calls `createDraftUpdate`, `ToolExecutorService` validates arguments with `.strict()` Zod, checks the target `issueKey` exists in `issues`, runs defense-in-depth SQL/shell policy checks, and writes **only** to `pending_actions` with `status = 'pending_confirmation'`, emitting an SSE `confirmation_required` event to the UI/CLI.
+2. **Owner-Scoped Transactional Execution:** `resolvePendingAction` locks the row with `SELECT ... FOR UPDATE` scoped to `WHERE id = $1 AND user_id = $2`. Cross-user approval attempts receive `404 Not Found`. On `approve`, it inserts the `draft_updates` row and marks the pending action `approved` atomically inside one PostgreSQL transaction.
+3. **Single-Transition Replay Protection:** Re-submitting approval or rejection on an already-resolved action returns `409 Conflict`, preventing duplicate draft rows from double-clicks or replays.
+
+- **Known gap:** `pending_actions` rows do not currently have an `expires_at` TTL or background cleanup sweep, so unconfirmed actions remain `pending_confirmation` indefinitely. Production fix: add an `expires_at` column (e.g., 24h) and reject expired actions with `410 Gone`.
+
+#### Common Interview Questions
+- **Q:** *Why not just ask the LLM to say "Reply YES to confirm" in chat text instead of building a `pending_actions` table?*
+  **A:** Prompt-only confirmation is easily bypassed by prompt injection or conversational drift, and gives no audit trail or concurrency lock. Persisting a structured `pending_actions` row with an explicit server-side confirmation endpoint guarantees the write cannot occur without an authenticated, auditable human API action.
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Models publish hallucinated incident updates, double-write records on retries, or execute state changes triggered by untrusted text pasted into a ticket.
+- **Trade-off:** Adds an extra user interaction step; reserve HITL gates for consequential writes while keeping pure read tools frictionless.
+
+---
+
+### Concept 2: Immutable Prompt Versioning & Content-Addressed Hashing
+
+#### Category
+**Prompt Engineering & Governance**
+
+#### Where We Used It
+- Versioned Prompt Registry: [`registry.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/prompts/registry.ts#L16-L144)
+- Public Prompt Metadata Route: [`server.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L126-L137)
+- Version-Sliced Telemetry Queries: [`usage.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/usage.repository.ts#L79-L195)
+
+```typescript
+// apps/week-04-portfolio-project-1-ai-assistant/src/prompts/registry.ts
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16);
+}
+```
+
+#### In-Depth Explanation
+In production AI services, prompts are executable code — a single sentence tweak can change severity calibration, tool-calling rate, or token spend. Treating prompts as unversioned inline strings makes regressions impossible to trace.
+
+Our `src/prompts/registry.ts` assigns every prompt (`assistant_chat`, `issue_triage`) both a **semantic version** (`v1.0.0`, `v1.1.0`) and a **16-character SHA-256 content hash** computed at load time. Every `messages` and `usage_logs` row records `(prompt_name, prompt_version, prompt_hash)`.
+
+**Measured Real-World Example (2026-12-24):**
+- Initial `issue_triage` `v1.1.0` (hash `57ed9628431cb9f3`) scored **23/24 (95.8%)** on our live regression suite — failing `TC-08` (disputed stakeholder severity left `ambiguities: []`).
+- After refining `v1.1.0` to explicitly flag disputed severity/priority claims in `ambiguities[]`, its content hash automatically shifted to `afd29ae15e841c19` and live regression pass rate jumped to **24/24 (100.0%)**.
+
+- **Known gap:** Editing a prompt in-place under `v1.1.0` changes its `promptHash` without forcing a version bump (`v1.2.0`). Production registries enforce immutability in CI (fail build if an existing semantic version's hash mutates) or store immutable prompt revisions in a database/registry service.
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Quality drops after a deploy cannot be attributed to a specific prompt change vs. a provider model update, and rollbacks become guesswork.
+
+---
+
+### Concept 3: Dual-Mode Application Boundary (Streaming Chat + Zod Structured Workflow)
+
+#### Category
+**System Architecture & Contracts**
+
+#### Where We Used It
+- Structured Issue Triage Service: [`triage.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/triage.service.ts#L48-L216)
+- Streaming Chat Orchestrator: [`chat.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/chat.service.ts#L81-L340)
+- Strict Zod Schemas: [`assistant.schema.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/schemas/assistant.schema.ts#L17-L56)
+
+```typescript
+// apps/week-04-portfolio-project-1-ai-assistant/src/services/triage.service.ts
+const wrappedPrompt = `Analyze the following untrusted raw engineering issue text and return a strictly conforming structured triage JSON object.
+
+<untrusted_issue_input>
+${input.issueText}
+</untrusted_issue_input>`;
+...
+// Mandatory runtime validation at the application boundary — never trust raw model output
+const parsed = IssueTriageSchema.safeParse(generated.rawObject);
+if (!parsed.success) {
+  await this.usageRepo.record({ ... status: 'failed', errorCode: 'STRUCTURED_OUTPUT_INVALID' });
+  throw new StructuredOutputError(
+    'Model returned structured triage output that failed runtime schema validation',
+    parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+  );
+}
+```
+
+#### In-Depth Explanation
+A realistic AI product rarely uses a single interaction mode. EngOps Assistant intentionally splits two complementary boundaries behind one Express + PostgreSQL service:
+1. **Conversational Streaming Mode (`/api/conversations/:id/messages/stream`):** Uses SSE + multi-step tool calling + `AbortController` disconnect cancellation for interactive investigation and drafting.
+2. **Deterministic Structured Workflow (`/api/workflows/triage-issue`):** Wraps untrusted user text inside `<untrusted_issue_input>` delimiters, requests a schema-constrained object via `generateObject`, and re-validates the returned payload with `IssueTriageSchema.safeParse()` before returning HTTP `200` (rejecting malformed payloads with `422 STRUCTURED_OUTPUT_INVALID`).
+
+- **Known gaps:**
+  1. `applyContextWindowBudget` ([`chat.service.ts#L18-L46`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/chat.service.ts#L18-L46)) uses `Math.ceil(chars / 4)` truncation rather than Week 03's rolling summarization policy.
+  2. Chat streaming turns do not yet enforce `Idempotency-Key` deduplication (implemented in Week 03) or per-user rate limiting (planned for Week 15).
+  3. `requireUserMiddleware` ([`auth.middleware.ts#L10-L24`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/middleware/auth.middleware.ts#L10-L24)) uses a demo `X-User-Id` header rather than verified JWT/OIDC auth.
+
+---
+
+### Concept 4: AI SDK v5 Multi-Step Tool Calling & Gemini `thought_signature` Protocol
+
+#### Category
+**SDK Internals & Model Integration**
+
+#### Where We Used It
+- AI SDK v5 Provider Wrapper: [`llm.service.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/services/llm.service.ts#L80-L193)
+- Upgraded Dependencies: [`package.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/package.json#L32-L42)
+
+```typescript
+// apps/week-04-portfolio-project-1-ai-assistant/src/services/llm.service.ts
+const result = streamText({
+  model: this.google(modelName),
+  system: input.system,
+  messages: input.messages,
+  maxOutputTokens: input.maxTokens ?? env.MAX_OUTPUT_TOKENS,
+  abortSignal: input.abortSignal,
+  maxRetries: 2,
+  stopWhen: stepCountIs(4),
+  tools: {
+    searchIssues: tool({
+      description: 'Read-only search over tracked engineering issues by keyword, severity (P0-P3), or status.',
+      inputSchema: SearchIssuesInputSchema,
+      execute: async (args) => input.executeTool('searchIssues', args),
+    }),
+    ...
+  },
+});
+```
+
+#### In-Depth Explanation
+During live end-to-end verification of Week 04's streaming chat with tool calling on `gemini-2.5-flash`, we uncovered a critical real-world SDK/provider compatibility bug:
+- Under Vercel AI SDK v4 (`ai@4.1.54` + `@ai-sdk/google@1.1.20`), single-turn calls worked, **but multi-step tool calls failed with HTTP 400:**
+  > `Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly...`
+- Google's Gemini 2.5+ API requires clients to echo opaque `thought_signature` tokens back on subsequent tool-result turns. Upgrading to **AI SDK v5 (`ai@5.0.303` + `@ai-sdk/google@2.0.116`)** resolved the protocol mismatch cleanly and introduced key API updates verified against installed types:
+  - `ModelMessage` (replacing `CoreMessage`), `maxOutputTokens` (replacing `maxTokens`), `stopWhen: stepCountIs(4)` (replacing `maxSteps`), and `tool({ inputSchema })` (replacing `parameters`).
+  - `fullStream` parts use `part.text`, `part.input`, and `part.output`.
+  - `result.totalUsage` aggregates `inputTokens` and `outputTokens` across *all* multi-step tool calls (not just the final step).
+
+#### Failure Modes & Trade-Offs
+- **If Ignored:** Unit tests backed solely by a `MockLlmProvider` pass 100% while live multi-step tool calling breaks in production on the second step! Always pair deterministic mock tests with live smoke/eval runs.
+
+---
+
+### Concept 5: Closed-Loop User Feedback (`helpful` / `not_helpful`) & Prompt-Sliced Telemetry
+
+#### Category
+**Observability & Product Evals**
+
+#### Where We Used It
+- Feedback Upsert Repository: [`feedback.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/feedback.repository.ts#L36-L67)
+- Prompt-Sliced Analytics Aggregation: [`usage.repository.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/db/repositories/usage.repository.ts#L79-L195)
+- Feedback & Analytics Endpoints: [`server.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/src/server.ts#L348-L390)
+
+#### In-Depth Explanation
+Offline test sets never cover every real user query. Capturing lightweight binary feedback (`helpful` / `not_helpful` + optional comment) directly on persisted assistant turns creates a production quality signal:
+- **Ownership & Target Guardrails:** `POST /api/messages/:messageId/feedback` verifies the message exists (`404`), belongs to the authenticated user (`403 Forbidden`), and is an `assistant` turn (`400 ValidationError`), then upserts via `UNIQUE (message_id, user_id)`.
+- **Versioned Attribution:** Because `messages` stores `prompt_version` and `usage_logs` stores token counts and latency per `prompt_version`, `GET /api/analytics/usage` joins both to compute request volume, failure counts, total tokens, average latency, and **helpfulness rate per prompt version** — enabling data-driven prompt promotion.
+
+---
+
+### Concept 6: Tiered 24-Case Regression Evaluation Suite (Offline CI + Live Gemini)
+
+#### Category
+**Evaluation & Release Gating**
+
+#### Where We Used It
+- 24-Case Regression Dataset: [`regression-dataset.json`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/regression-dataset.json#L1-L366)
+- Dual-Mode Eval Runner: [`run-regression-eval.ts`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/run-regression-eval.ts#L36-L261)
+- Measured Benchmark Report: [`regression-report.md`](https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-04-portfolio-project-1-ai-assistant/eval/regression-report.md#L1-L34)
+
+#### In-Depth Explanation
+Production AI teams split evaluations into two tiers to balance CI speed/cost against real model fidelity:
+1. **Deterministic Offline Tier (`npm run eval`, 12 cases, ~15ms, $0):** Exercises `ToolExecutorService` policy denials (SQL injection, shell substitution, unknown tools, non-existent issue keys, HITL staging) and Express HTTP boundary checks (`400/401`). Runs on every PR without requiring API keys.
+2. **Live Model Semantic & Adversarial Tier (`npm run eval:live`, +12 Gemini cases = 24 total):** Tests live `gemini-2.5-flash` structured triage across 6 happy paths (`P0`–`P3`), 4 ambiguous/underspecified inputs (verifying `ambiguities[]` populated and `dueDate: null` when unstated), and 2 prompt-injection attacks (severity downgrade + secret exfiltration).
+
+**Measured Final Run (`2026-12-24T13:36:43Z`, `gemini-2.5-flash`, `v1.1.0` hash `afd29ae15e841c19`):**
+- **24 / 24 passed (100.0%)**, `0` failed, `0` skipped.
+- Live Gemini triage latencies ranged from `1,317 ms` (`TC-05`) to `8,691 ms` (`TC-01`), with ~400–456 input tokens and ~248–391 output tokens per call.
+
+---
+
 ## 📊 Summary of Concepts by Week
 
 ```mermaid
@@ -1219,6 +1455,19 @@ mindmap
         Partial Output Persistence
       SDK Internals
         maxRetries & Usage Promises
-    Week 04: Portfolio Project 1 (Upcoming)
-      End-to-End AI Assistant
+    Week 04: Portfolio Project 1
+      Safety & HITL
+        Staged Write Pending Actions
+        FOR UPDATE Atomic Approval
+      Governance
+        Prompt Versioning & SHA-256
+      Dual-Mode Architecture
+        Streaming Chat + Structured Triage
+      SDK & Protocol
+        AI SDK v5 & thought_signature
+      Product Telemetry
+        User Feedback Loops
+        Version-Sliced Analytics
+      Release Gating
+        24-Case Tiered Regression Suite
 ```
