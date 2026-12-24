@@ -49,6 +49,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    window.mermaid = mermaid;
     mermaid.initialize({
       startOnLoad: true,
       theme: 'dark',
@@ -146,7 +147,7 @@
       </div>
 
       <a 
-        href="https://trello.com/b/PgwTQ2uN/test" 
+        href="https://trello.com/b/cshra8Tx/ai-roadmap" 
         target="_blank" 
         class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-surface-card hover:bg-[#1a243d] border border-surface-border text-slate-300 hover:text-white transition-colors shrink-0"
       >
@@ -165,6 +166,9 @@
     </button>
     <button onclick="switchTab('week02')" id="mobile-pill-week02" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors">
       Week 02: Structured Outputs
+    </button>
+    <button onclick="switchTab('week03')" id="mobile-pill-week03" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 transition-colors">
+      Week 03: Streaming &amp; State
     </button>
     <button onclick="toggleMobileDrawer()" class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-surface-card text-slate-400 border border-surface-border shrink-0 flex items-center gap-1 hover:text-white transition-colors">
       All Weeks ▾
@@ -191,10 +195,10 @@
     <div class="p-4 border-b border-surface-border">
       <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
         <span>Roadmap Progress</span>
-        <span class="font-semibold text-brand-400">Week 2 of 24</span>
+        <span class="font-semibold text-brand-400">Week 3 of 24</span>
       </div>
       <div class="w-full bg-[#1e293b] rounded-full h-2">
-        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 8.33%"></div>
+        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full" style="width: 12.5%"></div>
       </div>
     </div>
 
@@ -214,12 +218,12 @@
             <span class="truncate">Week 02: Structured Outputs</span>
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
-          <button class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
-            <span class="truncate">Week 03: Vector Embeddings</span>
-            <span class="text-[10px] text-slate-500">Upcoming</span>
+          <button onclick="switchTab('week03')" id="drawer-nav-week03" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between">
+            <span class="truncate">Week 03: Streaming &amp; State</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </button>
           <button class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
-            <span class="truncate">Week 04: Production RAG</span>
+            <span class="truncate">Week 04: Portfolio Project 1</span>
             <span class="text-[10px] text-slate-500">Upcoming</span>
           </button>
         </div>
@@ -263,7 +267,7 @@
 
     <div class="p-3 border-t border-surface-border">
       <a 
-        href="https://trello.com/b/PgwTQ2uN/test" 
+        href="https://trello.com/b/cshra8Tx/ai-roadmap" 
         target="_blank" 
         class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg bg-surface-card hover:bg-[#1a243d] border border-surface-border text-slate-300 hover:text-white transition-colors"
       >
@@ -306,12 +310,12 @@
               <span class="truncate">Week 02: Structured Outputs</span>
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </button>
-            <button class="w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
-              <span class="truncate">Week 03: Vector Embeddings</span>
-              <span class="text-[10px] text-slate-500">Upcoming</span>
+            <button onclick="switchTab('week03')" id="nav-week03" class="w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between">
+              <span class="truncate">Week 03: Streaming &amp; State</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </button>
             <button class="w-full text-left px-3 py-2 rounded-lg text-xs font-normal text-slate-400 hover:text-slate-200 hover:bg-surface-card transition-all flex items-center justify-between opacity-60 cursor-not-allowed">
-              <span class="truncate">Week 04: Production RAG</span>
+              <span class="truncate">Week 04: Portfolio Project 1</span>
               <span class="text-[10px] text-slate-500">Upcoming</span>
             </button>
           </div>
@@ -1462,6 +1466,333 @@ function sanitizeStringInput(val: string, fieldName: string): void {
 
       </section>
 
+      <!-- Week 03 Content Container -->
+      <section id="content-week03" class="tab-content space-y-10 hidden">
+
+        <!-- Banner Header -->
+        <div class="bg-gradient-to-br from-surface-card via-[#11192e] to-[#0d1322] border border-surface-border rounded-2xl p-6 lg:p-8 relative overflow-hidden shadow-xl">
+          <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-500/20 text-brand-400 border border-brand-500/30">Phase 1: Foundations</span>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Status: Completed</span>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">Node.js v24 • TypeScript • PostgreSQL 16 • SSE • Vercel AI SDK</span>
+          </div>
+
+          <h2 class="text-2xl lg:text-3xl font-extrabold text-white tracking-tight mb-2">
+            Week 03: Streaming, Conversation State, and UX
+          </h2>
+          <p class="text-sm text-slate-300 max-w-4xl leading-relaxed mb-6">
+            Building a durable multi-user streaming chat backend with Server-Sent Events (SSE), PostgreSQL 16 persistence, BOLA ownership isolation, three empirically benchmarked context-window policies (<code>truncate</code>, <code>summarize</code>, <code>retrieve</code>), cooperative <code>AbortSignal</code> cancellation with partial output persistence, and atomic database-backed idempotency.
+          </p>
+
+          <div class="flex flex-wrap gap-4 text-xs pt-4 border-t border-surface-border/60">
+            <div>
+              <span class="text-slate-500 block">Deliverable Directory</span>
+              <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state" target="_blank" class="font-mono text-brand-400 hover:underline">apps/week-03-streaming-conversation-state/</a>
+            </div>
+            <div class="border-l border-surface-border/60 pl-4">
+              <span class="text-slate-500 block">Trello Card</span>
+              <a href="https://trello.com/c/PBZ1MeaC/22-ai-roadmap-week-03-streaming-conversation-state-and-ux" target="_blank" class="text-blue-400 hover:underline flex items-center gap-1">
+                Week 03 Card ↗
+              </a>
+            </div>
+            <div class="border-l border-surface-border/60 pl-4">
+              <span class="text-slate-500 block">Measured Verification</span>
+              <span class="font-mono text-slate-300">13/13 Tests Passing • 6/6 Recall (Summarize &amp; Retrieve) vs 0/6 (Truncate)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Architecture Diagram Card -->
+        <div class="bg-surface-card border border-surface-border rounded-xl p-6 overflow-x-auto shadow-inner">
+          <div class="text-xs font-mono text-slate-400 mb-4 flex items-center justify-between">
+            <span>STREAMING, PERSISTED STATE &amp; IDEMPOTENCY ARCHITECTURE</span>
+            <span class="text-emerald-400 text-[11px]">Live Rendered Mermaid</span>
+          </div>
+          <pre class="mermaid text-center">
+flowchart TD
+    Client["Web UI / CLI / API Client"] -->|POST messages + X-User-Id + Idempotency-Key| Express["Express Gateway + Zod"]
+    Express --> Owner["Ownership Gate (id + user_id)"]
+    Owner -->|Not Owned -> 404| Client
+    Owner --> Idem["Idempotency Service (PostgreSQL)"]
+    Idem -->|Completed + Same Hash -> SSE Replay| Client
+    Idem -->|In-Flight 409 / Mismatch 422| Client
+    Idem -->|Acquired| Context["Context Policy (truncate | summarize | retrieve)"]
+    Context <--> PG[("PostgreSQL 16")]
+    Context -->|Budgeted Window| LLM["Vercel AI SDK streamText (Gemini 2.5 Flash)"]
+    Client -.->|Stop / Disconnect| Abort["AbortController (res close + timeout)"]
+    Abort -.-> LLM
+    LLM -->|Token Deltas| SSE["SSE Writer (meta, delta, done, cancelled, error)"]
+    SSE --> Client
+    SSE -->|Persist Final or Partial Output| PG
+          </pre>
+        </div>
+
+        <!-- Concept 1: SSE Streaming -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="streaming">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 01</span>
+              <h3 class="text-lg font-bold text-white">Server-Sent Events (SSE) Token Streaming &amp; TTFT</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Streaming &amp; Real-Time Delivery</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/utils/sse.ts#L1-L28" target="_blank" class="text-brand-400 hover:underline font-mono">sse.ts#L1-L28</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L179-L267" target="_blank" class="text-brand-400 hover:underline font-mono">chat.service.ts#L179-L267</a></span>
+          </div>
+
+          <div class="relative group">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-t-lg border-b border-surface-border">
+              <span>src/utils/sse.ts</span>
+              <button onclick="copyCode(this)" class="text-slate-400 hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre class="rounded-b-lg !mt-0 !bg-slate-950 p-4 overflow-x-auto text-xs"><code class="language-typescript">export function initSseResponse(res: Response): void {
+  res.status(200);
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  // Prevent reverse proxies (e.g. nginx) from buffering streamed tokens
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders();
+}</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Why SSE over WebSockets:</strong> LLM turns are naturally request-response with unidirectional token push. SSE works over plain HTTP POST + chunked transfer encoding without WebSocket upgrade handshakes, keeping auth headers, load balancers, and idempotency headers simple.</p>
+            <p><strong>Post-Header Error Framing:</strong> Once <code>res.flushHeaders()</code> commits HTTP <code>200 OK</code>, upstream timeouts or provider failures cannot change the HTTP status code. They must be emitted as structured in-band events (<code>event: error</code>) so clients distinguish errors from normal completion.</p>
+          </div>
+
+          <div class="border border-surface-border rounded-lg overflow-hidden bg-surface-bg/40">
+            <button onclick="toggleAccordion(this)" class="w-full text-left px-4 py-3 text-xs font-semibold text-slate-200 flex items-center justify-between hover:bg-surface-card transition-colors">
+              <span class="flex items-center gap-2"><span class="text-emerald-400">💡</span> Senior Interview Focus: Why not use the browser's native EventSource API for chat streaming?</span>
+              <svg class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div class="px-4 py-3 border-t border-surface-border text-xs text-slate-300 space-y-2 hidden">
+              <p><strong>Answer:</strong> Native <code>EventSource</code> only supports HTTP <code>GET</code> and cannot attach custom headers like <code>Authorization</code>, <code>X-User-Id</code>, or <code>Idempotency-Key</code>. Modern clients use <code>fetch()</code> with <code>POST</code> and consume <code>response.body.getReader()</code> + <code>TextDecoder({ stream: true })</code>.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept 2: Context-Window Policies -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="context">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 02</span>
+              <h3 class="text-lg font-bold text-white">Context-Window Budgeting &amp; Memory Policies (Truncate vs Summarize vs Retrieve)</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Context Management &amp; Evals</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/context-policy.service.ts#L88-L458" target="_blank" class="text-brand-400 hover:underline font-mono">context-policy.service.ts#L88-L458</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/eval/context-policy-report.md#L1-L68" target="_blank" class="text-brand-400 hover:underline font-mono">context-policy-report.md</a></span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border border-surface-border rounded-lg overflow-hidden">
+              <thead class="bg-slate-900/90 text-slate-300">
+                <tr>
+                  <th class="px-3 py-2">Policy (gemini-2.5-flash, 700 tok budget)</th>
+                  <th class="px-3 py-2">Early-Fact Recall</th>
+                  <th class="px-3 py-2">Avg Prompt Tokens</th>
+                  <th class="px-3 py-2">Avg Latency</th>
+                  <th class="px-3 py-2">One-Time Summary Cost</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-surface-border/60 text-slate-300">
+                <tr>
+                  <td class="px-3 py-2 font-mono text-rose-400">truncate</td>
+                  <td class="px-3 py-2 font-bold text-rose-400">0/6 (0%)</td>
+                  <td class="px-3 py-2">522</td>
+                  <td class="px-3 py-2">3522 ms</td>
+                  <td class="px-3 py-2">0 ms</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-mono text-emerald-400">summarize</td>
+                  <td class="px-3 py-2 font-bold text-emerald-400">6/6 (100%)</td>
+                  <td class="px-3 py-2">584</td>
+                  <td class="px-3 py-2">4508 ms</td>
+                  <td class="px-3 py-2">4705 ms</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-mono text-cyan-400">retrieve</td>
+                  <td class="px-3 py-2 font-bold text-cyan-400">6/6 (100%)</td>
+                  <td class="px-3 py-2">537</td>
+                  <td class="px-3 py-2">2476 ms</td>
+                  <td class="px-3 py-2">0 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Empirical Trade-Offs (18-turn conversation, ~1,383 est. tokens):</strong> Sliding-window <code>truncate</code> dropped every early architectural constraint (0/6 recall). Persisted incremental <code>summarize</code> and TF-IDF <code>retrieve</code> both achieved 6/6 recall while keeping prompt size under 600 tokens.</p>
+            <p class="text-xs bg-amber-500/10 border border-amber-500/20 text-amber-200 rounded-lg p-3">
+              <strong>Known gaps:</strong> (1) <code>estimateTokens()</code> uses a <code>Math.ceil(chars / 4)</code> heuristic rather than a model-native tokenizer. (2) <code>GeminiLlmProvider.summarize()</code> caps output at <code>maxTokens: 350</code>, which clipped the 10th bullet of the live eval summary. (3) Lexical TF-IDF retrieval misses pure paraphrases without shared keywords (upgraded to <code>pgvector</code> dense + hybrid search in Phase 2).
+            </p>
+          </div>
+
+          <div class="border border-surface-border rounded-lg overflow-hidden bg-surface-bg/40">
+            <button onclick="toggleAccordion(this)" class="w-full text-left px-4 py-3 text-xs font-semibold text-slate-200 flex items-center justify-between hover:bg-surface-card transition-colors">
+              <span class="flex items-center gap-2"><span class="text-emerald-400">💡</span> Senior Interview Focus: When should you choose rolling summarization vs. history retrieval?</span>
+              <svg class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div class="px-4 py-3 border-t border-surface-border text-xs text-slate-300 space-y-2 hidden">
+              <p><strong>Answer:</strong> Summarization preserves global session constraints and preferences even when users ask vague follow-ups without repeating keywords. Retrieval preserves verbatim quotes, IDs, and code from hundreds of turns ago without paying extra summarization calls. Mature systems combine a compact rolling summary + hybrid retrieval + recent verbatim turns.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept 3: Persisted State & BOLA Ownership -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="security">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 03</span>
+              <h3 class="text-lg font-bold text-white">Persisted Multi-Tenant Conversation State &amp; BOLA Ownership Isolation</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">State Architecture &amp; Security</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/sql/001_init.sql#L1-L57" target="_blank" class="text-brand-400 hover:underline font-mono">001_init.sql#L1-L57</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/db/repositories/conversation.repository.ts#L66-L120" target="_blank" class="text-brand-400 hover:underline font-mono">conversation.repository.ts#L66-L120</a></span>
+          </div>
+
+          <div class="relative group">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-t-lg border-b border-surface-border">
+              <span>src/db/repositories/conversation.repository.ts</span>
+              <button onclick="copyCode(this)" class="text-slate-400 hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre class="rounded-b-lg !mt-0 !bg-slate-950 p-4 overflow-x-auto text-xs"><code class="language-typescript">async findByIdForUser(
+  conversationId: string,
+  userId: string,
+): Promise&lt;ConversationRecord | null&gt; {
+  const result = await this.pool.query(
+    `SELECT *
+     FROM conversations
+     WHERE id = $1 AND user_id = $2`,
+    [conversationId, userId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return mapConversationRow(result.rows[0]);
+}</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Server-Owned State vs. Stateless APIs:</strong> Persisting conversations in PostgreSQL with monotonic <code>BIGSERIAL</code> message IDs ensures history survives server restarts, prevents client tampering with system prompts or prior assistant turns, and gives rolling summaries an exact watermark (<code>covered_until_message_id</code>).</p>
+            <p><strong>OWASP BOLA Anti-Enumeration:</strong> Every read, stream, and delete scopes SQL by <code>(id, user_id)</code> before touching idempotency or LLM logic, returning <code>404 Not Found</code> so callers cannot even probe whether another user's conversation UUID exists.</p>
+            <p class="text-xs bg-amber-500/10 border border-amber-500/20 text-amber-200 rounded-lg p-3">
+              <strong>Known gap:</strong> <code>requireUserMiddleware</code> (<a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/middleware/auth.middleware.ts#L13-L32" target="_blank" class="underline font-mono">auth.middleware.ts#L13-L32</a>) reads a caller-supplied <code>X-User-Id</code> header for local multi-user testing. Production deployments must derive <code>userId</code> exclusively from a cryptographically verified JWT/OIDC session.
+            </p>
+          </div>
+        </article>
+
+        <!-- Concept 4: Atomic Idempotency -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="reliability">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 04</span>
+              <h3 class="text-lg font-bold text-white">Atomic Idempotency Keys, Concurrency Locks &amp; Safe Retry Semantics</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Reliability &amp; Distributed Systems</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/db/repositories/idempotency.repository.ts#L31-L160" target="_blank" class="text-brand-400 hover:underline font-mono">idempotency.repository.ts#L31-L160</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/idempotency.service.ts#L25-L147" target="_blank" class="text-brand-400 hover:underline font-mono">idempotency.service.ts#L25-L147</a></span>
+          </div>
+
+          <div class="relative group">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-t-lg border-b border-surface-border">
+              <span>src/db/repositories/idempotency.repository.ts</span>
+              <button onclick="copyCode(this)" class="text-slate-400 hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre class="rounded-b-lg !mt-0 !bg-slate-950 p-4 overflow-x-auto text-xs"><code class="language-typescript">async tryInsertInProgress(params: {
+  userId: string;
+  idempotencyKey: string;
+  endpoint: string;
+  requestHash: string;
+}): Promise&lt;boolean&gt; {
+  const result = await this.pool.query(
+    `INSERT INTO idempotency_keys (
+       user_id, idempotency_key, endpoint, request_hash, status
+     )
+     VALUES ($1, $2, $3, $4, 'in_progress')
+     ON CONFLICT (user_id, idempotency_key, endpoint) DO NOTHING
+     RETURNING idempotency_key`,
+    [params.userId, params.idempotencyKey, params.endpoint, params.requestHash],
+  );
+  return (result.rowCount ?? 0) &gt; 0;
+}</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>5-State Request Lifecycle:</strong> Keys are scoped by <code>(user_id, idempotency_key, endpoint)</code> with a canonical SHA-256 payload fingerprint. Completed retries replay the cached response (including SSE streams with <code>replayed: true</code> and 0 extra LLM calls); concurrent duplicates return <code>409 Conflict</code>; mismatched payloads return <code>422</code>; failed/cancelled keys can be reclaimed safely while reusing the original user message row via <code>findUserMessageByIdempotencyKey</code>.</p>
+            <p class="text-xs bg-amber-500/10 border border-amber-500/20 text-amber-200 rounded-lg p-3">
+              <strong>Known gaps:</strong> <code>Idempotency-Key</code> is optional on mutation endpoints, and an ungraceful <code>SIGKILL</code> while <code>in_progress</code> holds the lock until the 24h TTL expires (production fix: short <code>lock_expires_at</code> lease).
+            </p>
+          </div>
+        </article>
+
+        <!-- Concept 5: Cooperative Cancellation -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="ux">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 05</span>
+              <h3 class="text-lg font-bold text-white">Cooperative Cancellation (AbortSignal), Client Disconnects &amp; Partial Persistence</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">UX Patterns &amp; Resource Control</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L114-L143" target="_blank" class="text-brand-400 hover:underline font-mono">chat.service.ts#L114-L143</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L367-L436" target="_blank" class="text-brand-400 hover:underline font-mono">chat.service.ts#L367-L436</a></span>
+          </div>
+
+          <div class="relative group">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-t-lg border-b border-surface-border">
+              <span>src/services/chat.service.ts</span>
+              <button onclick="copyCode(this)" class="text-slate-400 hover:text-white transition-colors">Copy</button>
+            </div>
+            <pre class="rounded-b-lg !mt-0 !bg-slate-950 p-4 overflow-x-auto text-xs"><code class="language-typescript">// Express/Node nuance: `res.on('close')` before `res.writableEnded` specifically signals
+// an early client disconnect (unlike `req.on('close')` which fires once the JSON body is read).
+const onClientClose = () =&gt; {
+  if (!res.writableEnded &amp;&amp; !abortController.signal.aborted) {
+    abortReason = 'client_disconnected';
+    abortController.abort('client_disconnected');
+  }
+};
+res.on('close', onClientClose);</code></pre>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Stopping Zombie Token Generation:</strong> Wiring both client socket close (<code>res.on('close')</code> when <code>!res.writableEnded</code>) and server timeouts to a single <code>AbortController</code> passed into <code>streamText({ abortSignal })</code> halts upstream generation immediately instead of wasting tokens and quota after the user clicks Stop.</p>
+            <p><strong>Truthful History:</strong> Non-empty partial replies are persisted with <code>status = 'cancelled'</code> so page reloads match what the user saw rather than leaving orphaned unanswered prompts.</p>
+          </div>
+        </article>
+
+        <!-- Concept 6: SDK Internals & Observability -->
+        <article class="concept-card bg-surface-card border border-surface-border rounded-xl p-6 lg:p-7 space-y-5 transition-all hover:border-brand-500/40 shadow-sm" data-category="observability">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border/60 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-400 font-mono tracking-wider">CONCEPT 06</span>
+              <h3 class="text-lg font-bold text-white">SDK Retry Mechanics (maxRetries), Usage Promises &amp; Streaming Telemetry</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">Observability &amp; SDK Internals</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 bg-surface-bg/50 px-3 py-2 rounded-lg border border-surface-border/40">
+            <span>Where: <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/llm.service.ts#L42-L81" target="_blank" class="text-brand-400 hover:underline font-mono">llm.service.ts#L42-L81</a>, <a href="https://github.com/trhv/ai-engineering-roadmap/blob/main/apps/week-03-streaming-conversation-state/src/services/chat.service.ts#L254-L280" target="_blank" class="text-brand-400 hover:underline font-mono">chat.service.ts#L254-L280</a></span>
+          </div>
+
+          <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+            <p><strong>Pre-Stream vs. Mid-Stream Retries:</strong> Verified in installed <code>ai@4.1.54</code> (<code>node_modules/ai/dist/index.d.ts</code>), <code>streamText</code> and <code>generateText</code> default to <code>maxRetries: 2</code>. SDK retries only protect <em>before</em> the first chunk streams; once tokens are on the wire, mid-stream failures rely on application-level idempotency recovery.</p>
+            <p><strong>Safe Async Usage Resolution:</strong> Because <code>result.usage</code> in Vercel AI SDK v4 is a <code>Promise</code> that can reject if a stream aborts early, wrapping <code>getUsage()</code> in <code>try/catch</code> and skipping it on abort prevents unhandled Node.js promise rejections while logging <code>ttftMs</code>, <code>latencyMs</code>, <code>promptTokens</code>, <code>completionTokens</code>, and <code>droppedMessages</code> on completion.</p>
+          </div>
+        </article>
+
+      </section>
+
     </main>
   </div>
 
@@ -1531,7 +1862,7 @@ function sanitizeStringInput(val: string, fieldName: string): void {
         activeContent.classList.remove('hidden');
       }
 
-      const weeks = ['week01', 'week02'];
+      const weeks = ['week01', 'week02', 'week03'];
 
       // Update Desktop Nav
       weeks.forEach(id => {

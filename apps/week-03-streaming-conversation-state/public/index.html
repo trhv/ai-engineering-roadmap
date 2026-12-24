@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 03 — Streaming Chat, Conversation State &amp; UX</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 1rem;
+      margin: 0;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    select, input, textarea, button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: #9f1239;
+      border-color: var(--danger);
+      font-weight: 600;
+    }
+    .btn-secondary {
+      background: var(--panel-2);
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .conv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .conv-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .conv-item.active {
+      border-color: var(--accent);
+      background: #0f253a;
+    }
+    .conv-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .conv-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .icon-btn {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .icon-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+    header.telemetry {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .telemetry-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill strong { color: var(--accent); }
+    .budget-bar-wrap {
+      width: 180px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .budget-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s, background 0.25s;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1e3a5f;
+      border-color: #2563eb;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel);
+    }
+    .msg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge.completed { background: #064e3b; color: #6ee7b7; }
+    .badge.cancelled { background: #78350f; color: #fde68a; }
+    .badge.error { background: #7f1d1d; color: #fca5a5; }
+    .badge.replayed { background: #312e81; color: #c7d2fe; }
+    .badge.streaming { background: #0c4a6e; color: #7dd3fc; }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: var(--accent);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.9s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    .summary-box {
+      margin: 0 20px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #172554;
+      border: 1px solid #3b82f6;
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    footer.composer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .composer-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      resize: vertical;
+      min-height: 56px;
+      max-height: 160px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+    .composer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .status-line { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>Week 03: Streaming &amp; State</h1>
+      <div class="subtitle">PostgreSQL + SSE + Context Policies + Idempotency</div>
+    </div>
+
+    <div>
+      <label for="userSelect">Active User (X-User-Id — Isolation Check)</label>
+      <select id="userSelect">
+        <option value="alice">alice</option>
+        <option value="bob">bob</option>
+        <option value="charlie">charlie</option>
+      </select>
+    </div>
+
+    <div class="control-grid">
+      <div>
+        <label for="policySelect">Context Policy</label>
+        <select id="policySelect">
+          <option value="truncate">truncate</option>
+          <option value="summarize">summarize</option>
+          <option value="retrieve">retrieve</option>
+        </select>
+      </div>
+      <div>
+        <label for="budgetInput">Token Budget</label>
+        <input id="budgetInput" type="number" min="128" max="32000" value="2000" />
+      </div>
+    </div>
+
+    <button id="newConvBtn" class="btn-primary">+ New Conversation</button>
+
+    <div style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
+      Persisted Conversations (<span id="convCount">0</span>)
+    </div>
+    <div id="convList" class="conv-list"></div>
+  </aside>
+
+  <main>
+    <header class="telemetry">
+      <div class="telemetry-pills">
+        <span class="pill">Policy: <strong id="tPolicy">—</strong></span>
+        <span class="pill">Context: <strong id="tBudget">0 / 2000</strong> tok</span>
+        <span class="pill">Dropped: <strong id="tDropped">0</strong></span>
+        <span class="pill">Summary/Retrieved: <strong id="tAux">none</strong></span>
+        <span class="pill">TTFT / Total: <strong id="tLatency">—</strong></span>
+      </div>
+      <div class="budget-bar-wrap" title="Estimated prompt tokens vs context budget">
+        <div id="budgetBar" class="budget-bar"></div>
+      </div>
+    </header>
+
+    <div id="summaryBox" class="summary-box"></div>
+    <div id="messages"></div>
+
+    <footer class="composer">
+      <div class="composer-row">
+        <textarea id="promptInput" placeholder="Send a message... (Ctrl+Enter to send)"></textarea>
+        <button id="sendBtn" class="btn-primary">Send</button>
+        <button id="stopBtn" class="btn-danger" disabled>Stop</button>
+      </div>
+      <div class="composer-actions">
+        <div class="status-line" id="statusLine">Select or create a conversation to start.</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="retryBtn" class="btn-secondary" disabled title="Resend last message using the EXACT same Idempotency-Key">
+            Retry Last (Same Idempotency-Key)
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const state = {
+      userId: 'alice',
+      activeConversationId: null,
+      abortController: null,
+      lastTurn: null, // { conversationId, content, policy, budget, idempotencyKey }
+    };
+
+    const els = {
+      userSelect: document.getElementById('userSelect'),
+      policySelect: document.getElementById('policySelect'),
+      budgetInput: document.getElementById('budgetInput'),
+      newConvBtn: document.getElementById('newConvBtn'),
+      convList: document.getElementById('convList'),
+      convCount: document.getElementById('convCount'),
+      messages: document.getElementById('messages'),
+      summaryBox: document.getElementById('summaryBox'),
+      promptInput: document.getElementById('promptInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      stopBtn: document.getElementById('stopBtn'),
+      retryBtn: document.getElementById('retryBtn'),
+      statusLine: document.getElementById('statusLine'),
+      tPolicy: document.getElementById('tPolicy'),
+      tBudget: document.getElementById('tBudget'),
+      tDropped: document.getElementById('tDropped'),
+      tAux: document.getElementById('tAux'),
+      tLatency: document.getElementById('tLatency'),
+      budgetBar: document.getElementById('budgetBar'),
+    };
+
+    function authHeaders(extra = {}) {
+      return {
+        'Content-Type': 'application/json',
+        'X-User-Id': state.userId,
+        ...extra,
+      };
+    }
+
+    function setStatus(msg) {
+      els.statusLine.textContent = msg;
+    }
+
+    function updateTelemetry(ctx, latencyInfo = null) {
+      if (!ctx) return;
+      els.tPolicy.textContent = ctx.policy;
+      els.tBudget.textContent = `${ctx.estimatedPromptTokens} / ${ctx.budgetTokens}`;
+      els.tDropped.textContent = String(ctx.droppedHistoryMessages);
+      if (ctx.summaryUsed) {
+        els.tAux.textContent = ctx.summaryUpdated ? 'summary updated' : 'summary active';
+      } else if (ctx.retrievedCount > 0) {
+        els.tAux.textContent = `${ctx.retrievedCount} retrieved`;
+      } else {
+        els.tAux.textContent = 'none';
+      }
+
+      const pct = Math.min(100, Math.round((ctx.estimatedPromptTokens / Math.max(1, ctx.budgetTokens)) * 100));
+      els.budgetBar.style.width = `${pct}%`;
+      els.budgetBar.style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? 'var(--warn)' : 'var(--ok)';
+
+      if (latencyInfo) {
+        const ttft = latencyInfo.ttftMs != null ? `${latencyInfo.ttftMs}ms` : '—';
+        const total = latencyInfo.latencyMs != null ? `${latencyInfo.latencyMs}ms` : '—';
+        els.tLatency.textContent = `${ttft} / ${total}`;
+      }
+    }
+
+    function appendMessageBubble({ role, content, status = 'completed', replayed = false, streaming = false }) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+
+      const head = document.createElement('div');
+      head.className = 'msg-head';
+      head.innerHTML = `<strong>${role.toUpperCase()}</strong>`;
+
+      const badge = document.createElement('span');
+      badge.className = `badge ${streaming ? 'streaming' : replayed ? 'replayed' : status}`;
+      badge.textContent = streaming ? 'streaming' : replayed ? 'replayed (idempotent)' : status;
+      head.appendChild(badge);
+
+      const body = document.createElement('div');
+      body.textContent = content;
+
+      let cursor = null;
+      if (streaming) {
+        cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        body.appendChild(cursor);
+      }
+
+      div.appendChild(head);
+      div.appendChild(body);
+      els.messages.appendChild(div);
+      els.messages.scrollTop = els.messages.scrollHeight;
+
+      return { div, badge, body, cursor };
+    }
+
+    async function loadConversations() {
+      const res = await fetch('/api/conversations', { headers: authHeaders() });
+      const data = await res.json();
+      const convs = data.conversations || [];
+      els.convCount.textContent = String(convs.length);
+      els.convList.innerHTML = '';
+
+      for (const conv of convs) {
+        const item = document.createElement('div');
+        item.className = `conv-item ${conv.id === state.activeConversationId ? 'active' : ''}`;
+
+        const info = document.createElement('div');
+        info.style.minWidth = '0';
+        info.innerHTML = `<div class="conv-title"></div><div class="conv-meta">${conv.contextPolicy} · ${conv.messageCount ?? 0} msgs</div>`;
+        info.querySelector('.conv-title').textContent = conv.title;
+        info.onclick = () => selectConversation(conv.id);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Delete conversation';
+        delBtn.onclick = async (e) => {
+          e.stopPropagation();
+          await fetch(`/api/conversations/${conv.id}`, { method: 'DELETE', headers: authHeaders() });
+          if (state.activeConversationId === conv.id) {
+            state.activeConversationId = null;
+            els.messages.innerHTML = '';
+            els.summaryBox.style.display = 'none';
+          }
+          await loadConversations();
+        };
+
+        item.appendChild(info);
+        item.appendChild(delBtn);
+        els.convList.appendChild(item);
+      }
+    }
+
+    async function selectConversation(id) {
+      state.activeConversationId = id;
+      const res = await fetch(`/api/conversations/${id}`, { headers: authHeaders() });
+      if (!res.ok) {
+        setStatus('Unable to load conversation (ownership check or deleted).');
+        return;
+      }
+      const data = await res.json();
+      els.policySelect.value = data.conversation.contextPolicy;
+      els.messages.innerHTML = '';
+
+      if (data.summary && data.summary.summaryText) {
+        els.summaryBox.style.display = 'block';
+        els.summaryBox.textContent = `Persisted Rolling Summary (up to msg #${data.summary.coveredUntilMessageId}): ${data.summary.summaryText}`;
+      } else {
+        els.summaryBox.style.display = 'none';
+      }
+
+      for (const m of data.messages) {
+        appendMessageBubble({ role: m.role, content: m.content, status: m.status });
+      }
+      setStatus(`Loaded conversation "${data.conversation.title}" as ${state.userId}.`);
+      await loadConversations();
+    }
+
+    async function createConversation() {
+      const title = `Session ${new Date().toLocaleTimeString()}`;
+      const res = await fetch('/api/conversations', {
+        method: 'POST',
+        headers: authHeaders({ 'Idempotency-Key': `create-${crypto.randomUUID()}` }),
+        body: JSON.stringify({
+          title,
+          contextPolicy: els.policySelect.value,
+        }),
+      });
+      const data = await res.json();
+      await selectConversation(data.conversation.id);
+    }
+
+    async function sendTurn({ reuseLast = false } = {}) {
+      let conversationId = state.activeConversationId;
+      let content;
+      let contextPolicy;
+      let maxContextTokens;
+      let idempotencyKey;
+
+      if (reuseLast && state.lastTurn) {
+        ({ conversationId, content, policy: contextPolicy, budget: maxContextTokens, idempotencyKey } = state.lastTurn);
+      } else {
+        content = els.promptInput.value.trim();
+        if (!content) return;
+        if (!conversationId) {
+          await createConversation();
+          conversationId = state.activeConversationId;
+        }
+        contextPolicy = els.policySelect.value;
+        maxContextTokens = Number(els.budgetInput.value) || 2000;
+        idempotencyKey = `msg-${crypto.randomUUID()}`;
+        state.lastTurn = { conversationId, content, policy: contextPolicy, budget: maxContextTokens, idempotencyKey };
+        els.promptInput.value = '';
+      }
+
+      if (!reuseLast) {
+        appendMessageBubble({ role: 'user', content, status: 'completed' });
+      }
+
+      const assistantUi = appendMessageBubble({ role: 'assistant', content: '', streaming: true });
+      let textBuffer = '';
+
+      state.abortController = new AbortController();
+      els.sendBtn.disabled = true;
+      els.stopBtn.disabled = false;
+      els.retryBtn.disabled = true;
+      setStatus(reuseLast ? `Retrying with Idempotency-Key: ${idempotencyKey}...` : 'Streaming response...');
+
+      try {
+        const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+          method: 'POST',
+          headers: authHeaders({ 'Idempotency-Key': idempotencyKey }),
+          body: JSON.stringify({ content, contextPolicy, maxContextTokens }),
+          signal: state.abortController.signal,
+        });
+
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}));
+          throw new Error(errJson.error?.message || `HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+
+          for (const frame of frames) {
+            let eventName = 'message';
+            let dataStr = '';
+            for (const line of frame.split('\n')) {
+              if (line.startsWith('event:')) eventName = line.slice(6).trim();
+              if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+
+            if (eventName === 'meta') {
+              updateTelemetry(payload.context);
+              if (payload.replayed) {
+                setStatus(`Idempotent replay hit (key: ${idempotencyKey}) — 0 LLM calls.`);
+              }
+            } else if (eventName === 'delta') {
+              textBuffer += payload.text;
+              assistantUi.body.textContent = textBuffer;
+              if (assistantUi.cursor) assistantUi.body.appendChild(assistantUi.cursor);
+              els.messages.scrollTop = els.messages.scrollHeight;
+            } else if (eventName === 'done') {
+              if (assistantUi.cursor) assistantUi.cursor.remove();
+              assistantUi.badge.className = `badge ${payload.replayed ? 'replayed' : 'completed'}`;
+              assistantUi.badge.textContent = payload.replayed ? 'replayed (idempotent)' : 'completed';
+              updateTelemetry(payload.context, payload);
+              setStatus(
+                payload.replayed
+                  ? `Replayed cached response safely (Idempotency-Key: ${idempotencyKey}).`
+                  : `Done (${payload.usage?.promptTokens ?? '?'} in / ${payload.usage?.completionTokens ?? '?'} out tokens).`,
+              );
+            } else if (eventName === 'error') {
+              if (assistantUi.cursor) assistantUi.cursor.remove();
+              assistantUi.badge.className = 'badge error';
+              assistantUi.badge.textContent = 'error';
+              setStatus(`Stream error: ${payload.message}`);
+            }
+          }
+        }
+      } catch (err) {
+        if (assistantUi.cursor) assistantUi.cursor.remove();
+        if (err.name === 'AbortError') {
+          assistantUi.badge.className = 'badge cancelled';
+          assistantUi.badge.textContent = 'cancelled (partial saved)';
+          setStatus('Generation cancelled by client. Partial response persisted in PostgreSQL.');
+        } else {
+          assistantUi.badge.className = 'badge error';
+          assistantUi.badge.textContent = 'error';
+          assistantUi.body.textContent = textBuffer || `Error: ${err.message}`;
+          setStatus(`Error: ${err.message}`);
+        }
+      } finally {
+        state.abortController = null;
+        els.sendBtn.disabled = false;
+        els.stopBtn.disabled = true;
+        els.retryBtn.disabled = !state.lastTurn;
+        await loadConversations();
+      }
+    }
+
+    els.userSelect.onchange = async () => {
+      state.userId = els.userSelect.value;
+      state.activeConversationId = null;
+      state.lastTurn = null;
+      els.retryBtn.disabled = true;
+      els.messages.innerHTML = '';
+      els.summaryBox.style.display = 'none';
+      setStatus(`Switched active user to "${state.userId}".`);
+      await loadConversations();
+    };
+
+    els.newConvBtn.onclick = () => void createConversation();
+    els.sendBtn.onclick = () => void sendTurn({ reuseLast: false });
+    els.retryBtn.onclick = () => void sendTurn({ reuseLast: true });
+    els.stopBtn.onclick = () => {
+      if (state.abortController) {
+        state.abortController.abort();
+      }
+    };
+    els.promptInput.onkeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void sendTurn({ reuseLast: false });
+      }
+    };
+
+    loadConversations();
+  </script>
+</body>
+</html>

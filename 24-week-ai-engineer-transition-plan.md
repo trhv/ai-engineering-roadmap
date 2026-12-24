@@ -234,12 +234,12 @@ prompt or application logic where necessary.
 
 ### Build
 
--   [ ] Add streaming responses to the service.
--   [ ] Persist conversation messages in PostgreSQL.
--   [ ] Add conversation ownership and access checks.
--   [ ] Add a maximum history / context policy.
--   [ ] Support cancellation or client disconnects gracefully.
--   [ ] Add idempotency protection for any state-changing operation.
+-   [x] Add streaming responses to the service.
+-   [x] Persist conversation messages in PostgreSQL.
+-   [x] Add conversation ownership and access checks.
+-   [x] Add a maximum history / context policy.
+-   [x] Support cancellation or client disconnects gracefully.
+-   [x] Add idempotency protection for any state-changing operation.
 
 ### Exercise
 
@@ -249,11 +249,11 @@ history) and compare the results.
 
 ### Definition of Done
 
--   [ ] Streaming works end-to-end.
--   [ ] Conversation history survives server restarts.
--   [ ] Users cannot access other users' conversations.
--   [ ] Long conversations have a documented context policy.
--   [ ] Retry and cancellation behavior is tested.
+-   [x] Streaming works end-to-end.
+-   [x] Conversation history survives server restarts.
+-   [x] Users cannot access other users' conversations.
+-   [x] Long conversations have a documented context policy.
+-   [x] Retry and cancellation behavior is tested.
 
 ### Suggested resources
 

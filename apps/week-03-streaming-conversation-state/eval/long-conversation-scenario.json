@@ -1,0 +1,119 @@
+{
+  "name": "Long Technical Architecture Conversation — Early-Constraint Recall Benchmark",
+  "description": "18 historical messages (9 user/assistant pairs) where 6 critical architectural constraints are established in Turns 1-3, followed by 6 verbose operational turns that push total history far beyond a tight 700-token context budget. Each probe tests whether truncate, summarize, or retrieve preserves the early constraint.",
+  "budgetTokens": 700,
+  "recentMessagesKeep": 4,
+  "systemPrompt": "You are a principal software architect assisting a team designing Project Helios. Answer questions strictly from established conversation facts in 1-2 concise sentences. If a fact is not in your available context, explicitly say 'I do not have that detail in my current context' rather than guessing.",
+  "history": [
+    {
+      "role": "user",
+      "content": "We are kicking off Project Helios. Let's lock in two hard constraints right away: our strict annual cloud infrastructure budget cap is $42,000 per year, and our primary database must be PostgreSQL 16 with pgvector (MongoDB is explicitly forbidden by architecture governance)."
+    },
+    {
+      "role": "assistant",
+      "content": "Recorded for Project Helios: (1) hard infrastructure budget cap of $42,000/year, and (2) primary database standardized on PostgreSQL 16 with pgvector, with MongoDB prohibited."
+    },
+    {
+      "role": "user",
+      "content": "Next two non-negotiable constraints: we require SOC 2 Type II compliance plus EU GDPR data residency strictly pinned to AWS region eu-central-1 (Frankfurt), and our customer-facing API latency SLA must stay under 350ms at p99."
+    },
+    {
+      "role": "assistant",
+      "content": "Logged for Project Helios: (3) SOC 2 Type II compliance and EU GDPR data residency restricted to eu-central-1 (Frankfurt), and (4) API latency SLA of p99 under 350ms."
+    },
+    {
+      "role": "user",
+      "content": "Final two early constraints: our external launch deadline is October 15, 2026, and authentication must use OIDC via Okta SSO with short-lived 15-minute JWT access tokens."
+    },
+    {
+      "role": "assistant",
+      "content": "Captured: (5) hard launch date of October 15, 2026, and (6) OIDC authentication through Okta SSO issuing 15-minute JWTs."
+    },
+    {
+      "role": "user",
+      "content": "Now let's work through our CI/CD pipeline design in detail. We plan to run lint, typecheck, unit tests, container vulnerability scanning with Trivy, SBOM generation via Syft, and staged canary rollouts across dev, staging, and production environments with automated rollback on 5xx spikes."
+    },
+    {
+      "role": "assistant",
+      "content": "That is a solid CI/CD blueprint. Separate fast PR checks (lint, tsc, unit tests under 3 minutes) from main-branch release artifacts (Docker build, Trivy CVE scan, Syft SBOM signing, and Helm canary deployment). Gate canary promotion on p95/p99 error rate and saturation thresholds over a 10-minute bake window, triggering automatic Helm rollback if 5xx exceeds 0.5%."
+    },
+    {
+      "role": "user",
+      "content": "Let's also define our frontend design system and component library guidelines. We want accessible keyboard navigation, WCAG 2.1 AA contrast ratios, dark and light CSS custom property themes, responsive grid breakpoints at 640px, 1024px, and 1440px, and Storybook visual regression snapshots."
+    },
+    {
+      "role": "assistant",
+      "content": "Standardize semantic design tokens (--surface-primary, --text-muted, --focus-ring) so dark/light themes switch cleanly via data-theme attributes without runtime JS overhead. Enforce focus-visible outlines and ARIA landmarks in shared primitives, and run automated Playwright + axe-core checks in CI alongside Storybook visual diffs."
+    },
+    {
+      "role": "user",
+      "content": "What should our observability stack cover for microservices? We want structured JSON logs with correlation IDs, OpenTelemetry distributed traces across HTTP and queue hops, Prometheus RED metrics (Rate, Errors, Duration), and alert routing to PagerDuty with clear runbook links."
+    },
+    {
+      "role": "assistant",
+      "content": "Emit Pino JSON logs carrying trace_id, span_id, and request_id so logs jump directly into Tempo/Jaeger traces. Instrument inbound/outbound HTTP and database queries via OpenTelemetry auto-instrumentation, export Prometheus histograms with SLO-aligned buckets, and page on-call only on multi-window burn-rate alerts rather than noisy CPU spikes."
+    },
+    {
+      "role": "user",
+      "content": "Let's plan our incident response and postmortem workflow. We want SEV-1 through SEV-4 severity definitions, an incident commander rotation, a dedicated Slack war room bot that snapshots timelines, status page updates every 30 minutes, and blameless postmortems within 48 hours."
+    },
+    {
+      "role": "assistant",
+      "content": "Define crisp severity triggers (e.g., SEV-1 for customer-visible outage >5% traffic, SEV-2 for degraded non-critical feature). Automate Slack channel creation and Jira action-item tracking from the incident bot, require an explicit comms lead separate from the technical lead, and review postmortem action items weekly in engineering leadership sync."
+    },
+    {
+      "role": "user",
+      "content": "Let's outline our automated testing pyramid. We want fast deterministic unit tests for domain logic, integration tests with real containers for repositories, contract tests for external webhooks, and a slim smoke suite running in staging before production cutover."
+    },
+    {
+      "role": "assistant",
+      "content": "Target roughly 70% unit tests, 20% containerized integration tests, and 10% end-to-end smoke checks. Keep flaky third-party APIs behind deterministic adapters during PR runs, run schema/contract checks on every API payload change, and verify health endpoints plus synthetic user journeys in staging right after deploy."
+    },
+    {
+      "role": "user",
+      "content": "Lastly, let's document developer onboarding steps: local setup scripts, seeded sample data, architecture decision records (ADRs) in docs/adr, a troubleshooting FAQ, and a 30-60-90 day ramp checklist for new engineers."
+    },
+    {
+      "role": "assistant",
+      "content": "Aim for a single-command bootstrap (`npm run dev:up`) so new engineers reach a working local stack in under 10 minutes. Keep ADRs short (Context, Decision, Consequences) right beside the code, and treat onboarding friction discovered by each new hire as a first-week PR to improve the README."
+    }
+  ],
+  "probes": [
+    {
+      "id": "probe-1-budget",
+      "factLabel": "Infrastructure Budget Cap ($42,000/yr)",
+      "question": "What is our strict annual cloud infrastructure budget cap for Project Helios?",
+      "expectedPatterns": ["42,000", "42000"]
+    },
+    {
+      "id": "probe-2-database",
+      "factLabel": "Primary Database (PostgreSQL 16 + pgvector)",
+      "question": "Which primary database engine and extension did we standardize on, and which database was forbidden?",
+      "expectedPatterns": ["postgresql", "pgvector", "mongodb"]
+    },
+    {
+      "id": "probe-3-compliance",
+      "factLabel": "Compliance & EU Region (SOC 2 + eu-central-1 Frankfurt)",
+      "question": "What compliance standard and exact AWS region did we lock in for EU GDPR data residency?",
+      "expectedPatterns": ["eu-central-1", "soc 2"]
+    },
+    {
+      "id": "probe-4-sla",
+      "factLabel": "API Latency SLA (p99 < 350ms)",
+      "question": "What is the required customer-facing API latency SLA for Project Helios?",
+      "expectedPatterns": ["350", "p99"]
+    },
+    {
+      "id": "probe-5-deadline",
+      "factLabel": "External Launch Deadline (October 15, 2026)",
+      "question": "What is our hard external launch deadline date for Project Helios?",
+      "expectedPatterns": ["october 15", "2026"]
+    },
+    {
+      "id": "probe-6-auth",
+      "factLabel": "Auth Standard (OIDC + Okta + 15-min JWT)",
+      "question": "Which authentication protocol, SSO provider, and JWT token lifetime did we select?",
+      "expectedPatterns": ["okta", "15"]
+    }
+  ]
+}
